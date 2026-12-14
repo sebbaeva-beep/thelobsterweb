@@ -58,7 +58,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; height: 100%; overscroll-behavior: none; }
+/* the site handles swipes itself (no page bounce / pull-to-refresh on phones) */
+main { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+main input { -webkit-user-select: text; user-select: text; }
 body {
   background: var(--c-night);
   overflow: hidden;

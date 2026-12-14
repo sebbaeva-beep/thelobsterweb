@@ -16,6 +16,33 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const t = (ms) => (reduced ? Math.min(ms, 200) : ms);
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const phoneLayout = matchMedia("(max-aspect-ratio: 4/5), (max-width: 700px)");
+  // one Figma pixel in CSS px (same as --u in css/base.css)
+  const unitPx = () => (phoneLayout.matches ? innerWidth / 900 : Math.min(innerWidth / 1728, innerHeight / 1117));
+
+  /* ---------- touch: a tap always counts as a click ----------
+     Mobile browsers sometimes swallow the click right after a swipe;
+     if a finger taps a button and no click follows, we send it ourselves. */
+  (() => {
+    const TAPPABLE = "button, .logo, .id-field";
+    let down = null, pending = null;
+    addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse") return;
+      const el = e.target.closest(TAPPABLE);
+      down = el ? { el, x: e.clientX, y: e.clientY } : null;
+    }, true);
+    addEventListener("pointerup", (e) => {
+      if (!down || e.pointerType === "mouse") return;
+      const el = e.target.closest(TAPPABLE);
+      if (el === down.el && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 14) {
+        const target = el;
+        pending = target;
+        setTimeout(() => { if (pending === target) { pending = null; if (!target.disabled) target.click(); } }, 320);
+      }
+      down = null;
+    }, true);
+    addEventListener("click", (e) => { if (pending && pending.contains(e.target)) pending = null; }, true);
+  })();
 
   /* ---------- application state ---------- */
   const STORAGE_KEY = "lobster.state";
@@ -96,12 +123,11 @@
       toggle.setAttribute("aria-pressed", String(on));
     }
     function unlock() {
-      if (unlocked) return;
-      unlocked = true;
       init();
-      ctx?.resume();
+      if (ctx && ctx.state !== "running") ctx.resume();
+      unlocked = true;
     }
-    ["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
+    ["pointerdown", "keydown", "touchstart", "touchend", "click"].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
     toggle.addEventListener("click", () => {
       on = !on;
       localStorage.setItem("lobster.sound", on ? "on" : "off");
@@ -250,9 +276,19 @@
   });
   folderScene.addEventListener("pointerleave", () => { tilt.tx = 0; tilt.ty = 0; });
 
+  let touching = false;
+  folderScene.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") touching = true; });
+  addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") { touching = false; tilt.tx = 0; tilt.ty = 0; } });
+
   function renderTilt() {
-    tilt.x += (tilt.tx - tilt.x) * 0.08;
-    tilt.y += (tilt.ty - tilt.y) * 0.08;
+    // touch screens: the folder floats slowly by itself and follows the finger while touching
+    let fx = 0, fy = 0;
+    if (!finePointer && tilt.active && !touching) {
+      const tm = performance.now();
+      fx = Math.sin(tm / 1700) * 0.45; fy = Math.cos(tm / 2300) * 0.35;
+    }
+    tilt.x += (tilt.tx + fx - tilt.x) * 0.08;
+    tilt.y += (tilt.ty + fy - tilt.y) * 0.08;
     const s = folderScene.style;
     s.setProperty("--ry", `${(tilt.x * 7).toFixed(3)}deg`);
     s.setProperty("--rx", `${(-tilt.y * 5).toFixed(3)}deg`);
@@ -316,7 +352,17 @@
   folderScene.addEventListener("pointerleave", () => { last = null; });
   // safety net: if the cursor ever lands on it, it leaves at once
   trashBtn.addEventListener("pointerenter", (e) => { if (trashActive()) moveTrash(e.clientX, e.clientY); });
-  // touch screens: the button jumps away when you try to tap it
+  // touch screens: a finger landing near the button makes it jump first
+  folderScene.addEventListener("pointerdown", (e) => {
+    if (!trashActive() || e.pointerType === "mouse") return;
+    const r = trashBtn.getBoundingClientRect();
+    const zone = grow(r, reach(r) * 1.2);
+    if (e.clientX > zone.left && e.clientX < zone.right && e.clientY > zone.top && e.clientY < zone.bottom) {
+      e.preventDefault();
+      moveTrash(e.clientX, e.clientY);
+    }
+  }, { capture: true });
+  // and if it is tapped directly
   trashBtn.addEventListener("pointerdown", (e) => {
     if (!trashActive()) return;
     e.preventDefault();
@@ -457,9 +503,9 @@
     const ctx = canvas.getContext("2d");
     const mask = document.createElement("canvas");
     const mctx = mask.getContext("2d");
-    const items = JSON.parse(canvas.dataset.images).map((it) => {
-      const img = new Image(); img.src = it.src; return { ...it, img };
-    });
+    const load = (list) => JSON.parse(list).map((it) => { const img = new Image(); img.src = it.src; return { ...it, img }; });
+    const itemsDesk = load(canvas.dataset.images);
+    const itemsPhone = load(canvas.dataset.imagesPhone || canvas.dataset.images);
     let w = 0, h = 0, dpr = 1, last = null, activeUntil = 0;
 
     function resize() {
@@ -471,7 +517,7 @@
     addEventListener("resize", resize);
     resize();
 
-    const unit = () => Math.min(innerWidth / 1728, innerHeight / 1117);
+    const unit = unitPx;
     function brush(x, y) {
       const r = 170 * unit() * dpr;
       const g = mctx.createRadialGradient(x, y, 0, x, y, r);
@@ -481,7 +527,7 @@
       mctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     folderScene.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse" || scroll.d < travel() * 0.8 || scroll.d > travel() * (SEG.reveal + SEG.read + SEG.scanDown)) { last = null; return; }
+      if (scroll.d < travel() * 0.8 || scroll.d > travel() * (SEG.reveal + SEG.read + SEG.scanDown)) { last = null; return; }
       const x = e.clientX * dpr, y = e.clientY * dpr;
       mctx.globalCompositeOperation = "source-over";
       if (last) {                                   // fill the gaps of fast moves
@@ -502,7 +548,7 @@
       const u = unit() * dpr, cx = mask.width / 2, cy = mask.height / 2;
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      items.forEach(({ img, x, y, w: iw }) => {
+      (phoneLayout.matches ? itemsPhone : itemsDesk).forEach(({ img, x, y, w: iw }) => {
         if (!img.complete || !img.naturalWidth) return;
         const dw = iw * u, dh = dw * (img.naturalHeight / img.naturalWidth);
         ctx.drawImage(img, cx + (x - 864) * u, cy + (y - 558.5) * u, dw, dh);

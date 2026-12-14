@@ -315,7 +315,9 @@
   .scene--dark .tagline, .scene--light .tagline { left: calc(250 * var(--u)); top: calc(190 * var(--u)); }
   .status { right: calc(40 * var(--u)) !important; top: calc(60 * var(--u)); }
   .status__title { width: calc(var(--w, 381) * .95 * var(--u)); }
-  .choose { top: calc(300 * var(--u)); }
+  .choose { top: calc(240 * var(--u)); }
+  /* the letter covers the whole phone screen: the logo steps aside while it is open */
+  #folder .logo, #folder .tagline { opacity: calc(1 - var(--p, 0) * 2.5); }
 
   .btn-trash { left: calc(50% - 280 * var(--u)); }
   .btn-open  { left: calc(50% + 25 * var(--u)); }
@@ -331,7 +333,7 @@
   .paper__hint { font-size: calc(30 * var(--u)); white-space: normal; padding: 0 calc(30 * var(--u)); }
 
   /* options around the question (dot top-left, in the 900-wide phone grid) */
-  .option[data-key="physical"]      { --x: 843;  --y: 40; }
+  .option[data-key="physical"]      { --x: 843;  --y: 110; }
   .option[data-key="creativity"]    { --x: 1060; --y: 250; }
   .option[data-key="technology"]    { --x: 625;  --y: 250; }
   .option[data-key="communication"] { --x: 1060; --y: 820; }
