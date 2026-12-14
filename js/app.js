@@ -186,29 +186,53 @@
   });
 
   /* --- 06: OPEN MESSAGE --- */
-  openBtn.addEventListener("click", () => {
+  function openFolder() {
     if (folderScene.dataset.state !== "closed") return;
     folderScene.dataset.state = "open";
     openBtn.disabled = true;
     trashBtn.disabled = true;
     trashBtn.style.left = ""; trashBtn.style.top = "";
     tilt.active = false; tilt.tx = 0; tilt.ty = 0;   // folder returns to rest
-    scroll.enabled = false;
-    setTimeout(() => { scroll.enabled = true; }, t(1100));
-  });
+    scroll.target = scroll.d = 0;
+    scroll.lockUntil = performance.now() + t(1100);   // let the sheet finish sliding up
+  }
+  // reverse of 06: the sheet goes back into the folder (frame 04)
+  function closeFolder() {
+    if (folderScene.dataset.state !== "open") return;
+    folderScene.dataset.state = "closed";
+    openBtn.disabled = false;
+    trashBtn.disabled = false;
+    tilt.active = true;
+    scroll.target = scroll.d = 0;
+    scroll.lockUntil = performance.now() + t(900);
+  }
+  openBtn.addEventListener("click", openFolder);
 
-  /* --- 07: the letter follows the scroll (reversible) --- */
-  const scroll = { target: 0, p: 0, enabled: false, distance: 0, over: 0 };
-  const travel = () => innerHeight * 1.1;          // scroll distance for the whole reveal
-  const OVERSCROLL = 1.35;                         // keep scrolling past the letter → frame 08
+  /* --- 06 ⇄ 07 ⇄ 08: one reversible scroll timeline ------------------
+     distance 0 … travel          frame 06 → 07 (letter reveals, folder drops)
+     travel … travel × 1.5        letter crossfades into the dark assessment (08)
+     scrolling up plays everything backwards; scrolling up past the
+     start puts the sheet back into the folder (frame 04)
+     ------------------------------------------------------------------ */
+  const scroll = { target: 0, d: 0, lockUntil: 0, upPush: 0 };
+  const travel = () => innerHeight * 1.1;
+  const FADE = 0.5;                                  // share of travel used for the crossfade
+  const maxDist = () => travel() * (1 + FADE);
 
   function addScroll(dy) {
-    if (current !== "folder" || folderScene.dataset.state !== "open" || !scroll.enabled) return;
-    scroll.distance = clamp(scroll.distance + dy, 0, travel() * OVERSCROLL);
-    scroll.target = clamp(scroll.distance / travel(), 0, 1);
-    if (scroll.distance >= travel() * OVERSCROLL - 1 && scroll.p > 0.98) {
-      scroll.enabled = false;
-      show("assessment");
+    if (performance.now() < scroll.lockUntil) return;
+    const inTimeline = folderScene.dataset.state === "open" && (current === "folder" || current === "assessment");
+    if (inTimeline) {
+      if (dy < 0 && scroll.target <= 0 && scroll.d < 2) {
+        scroll.upPush += -dy;                         // keep pushing up at the very start → close
+        if (scroll.upPush > 140) { scroll.upPush = 0; closeFolder(); }
+        return;
+      }
+      scroll.upPush = 0;
+      scroll.target = clamp(scroll.target + dy, 0, maxDist());
+    } else if (current === "folder" && folderScene.dataset.state === "closed" && dy > 0) {
+      scroll.upPush += dy;                            // scrolling down on the closed folder opens it
+      if (scroll.upPush > 140) { scroll.upPush = 0; openFolder(); }
     }
   }
   addEventListener("wheel", (e) => {
@@ -227,22 +251,48 @@
   addEventListener("touchend", () => { touchY = null; });
 
   addEventListener("keydown", (e) => {
+    if (e.target === idInput) return;
     const step = { ArrowDown: 80, PageDown: innerHeight * 0.6, " ": innerHeight * 0.6, ArrowUp: -80, PageUp: -innerHeight * 0.6 }[e.key];
-    if (step && current === "folder") addScroll(step);
+    if (step) addScroll(step);
   });
 
   $("#letter-next").addEventListener("click", () => {
-    if (current === "folder" && scroll.p > 0.9) { scroll.enabled = false; show("assessment"); }
+    if (current === "folder" && scroll.d > travel() * 0.9) scroll.target = maxDist();
   });
 
+  const meta = $('meta[name="theme-color"]');
+  let lastFade = 0;
   function renderScroll() {
-    scroll.p += (scroll.target - scroll.p) * 0.12;
-    if (Math.abs(scroll.target - scroll.p) < 0.0005) scroll.p = scroll.target;
-    folderScene.style.setProperty("--p", scroll.p.toFixed(4));
+    scroll.d += (scroll.target - scroll.d) * 0.12;
+    if (Math.abs(scroll.target - scroll.d) < 0.5) scroll.d = scroll.target;
+    const p = clamp(scroll.d / travel(), 0, 1);
+    const f = clamp((scroll.d - travel()) / (travel() * FADE), 0, 1);
+    folderScene.style.setProperty("--p", p.toFixed(4));
+    if (f === lastFade) return;
+    lastFade = f;
+    // crossfade folder ⇄ assessment, driven by scroll
+    folderScene.style.transition = assessment.style.transition = "none";
+    folderScene.style.opacity = String(1 - f);
+    assessment.style.opacity = String(f);
+    folderScene.style.visibility = f < 1 ? "visible" : "hidden";
+    assessment.style.visibility = f > 0 ? "visible" : "hidden";
+    folderScene.style.pointerEvents = f < 0.5 ? "" : "none";
+    assessment.style.pointerEvents = f >= 0.5 ? "" : "none";
+    meta.setAttribute("content", f < 0.5 ? "#e1e1d7" : "#323c41");
+    const now = f >= 0.5 ? "assessment" : "folder";
+    if (now !== current) {
+      current = now;
+      folderScene.classList.toggle("is-active", now === "folder");
+      assessment.classList.toggle("is-active", now === "assessment");
+    }
+    if (f === 1) enterAssessment();
   }
 
   function loop() {
-    if (current === "folder") { renderTilt(); renderScroll(); }
+    if (current === "folder" || current === "assessment") {
+      if (current === "folder") renderTilt();
+      renderScroll();
+    }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -342,6 +392,7 @@
   if (start === "folder" || start === "assessment") {
     login.dataset.state = "verified";
     verifyBtn.disabled = true;
-    show(start);
+    show("folder");
+    if (start === "assessment") { openFolder(); scroll.lockUntil = 0; scroll.target = scroll.d = maxDist(); }
   }
 })();

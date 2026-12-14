@@ -8,7 +8,7 @@ Plain HTML + CSS + JavaScript: no build step, no dependencies. Open `index.html`
 | Scene (in `index.html`) | Frames | What happens |
 |---|---|---|
 | `#login` | 01 Identification · 02 Decoding · 03 Verified | Type any ID, press **VERIFY** or Enter → random letters resolve into VERIFIED → brackets contract → light archive |
-| `#folder` | 04 Folder · 05 Evasive button · 06 Message · 07 Letter | Folder tilts in 3D after the cursor, the sheet moves with parallax; SEND TO TRASH keeps running away; OPEN MESSAGE slides the sheet up; scrolling reveals the letter (scroll back up to put it away); scrolling further continues |
+| `#folder` | 04 Folder · 05 Evasive button · 06 Message · 07 Letter | Folder tilts in 3D after the cursor, the sheet moves with parallax; SEND TO TRASH jumps away; OPEN MESSAGE (or scrolling down) slides the sheet up; scrolling reveals the letter and then crossfades into the assessment. Everything is one reversible scroll timeline: scrolling up plays it backwards, all the way to putting the sheet back into the folder |
 | `#assessment` | 08 Initialisation · 09 Questionnaire · 10 Selected | Small brackets expand, question and six options appear one by one; pick up to three (click again to deselect) |
 
 Selected options are kept in `window.lobster.state.preferences` (also saved in sessionStorage) for the next questionnaire stages.
