@@ -1,0 +1,152 @@
+/* =========================================================
+   "take a pic" try-out page (photo.html)
+   Uses the same 1728 × 1117 design grid (--u) as the main site.
+   Y positions are measured from the top of the folder (.pp-file).
+   ========================================================= */
+body.photo-page { background: var(--c-paper); }
+.pp { position: fixed; inset: 0; overflow: hidden; color: #000; touch-action: auto; }
+
+/* ---------- background: the future profession ---------- */
+.pp-profession {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(50% - 50 * var(--u));
+  background: #f2f2ec; overflow: hidden;
+}
+.pp-profession img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%;
+  image-rendering: pixelated; filter: grayscale(1) brightness(.35) contrast(1.6);
+}
+
+/* ---------- logo (back to the start) ---------- */
+.pp-logo { position: absolute; z-index: 5; left: calc(60 * var(--u)); top: calc(50 * var(--u)); width: calc(240 * var(--u)); text-decoration: none; }
+.pp-logo img { display: block; width: 100%; }
+.pp-tagline { display: block; margin-top: calc(8 * var(--u)); text-align: right; font: calc(24 * var(--u)) / normal var(--f-mono); color: var(--c-blue); }
+
+/* ---------- the folder ---------- */
+.pp-file {
+  position: absolute; left: 0; right: 0; bottom: 0; top: calc(50% - 90 * var(--u));
+  background: #d9d9cf; border-top: 1px solid #0000002e;
+  box-shadow: 0 calc(-6 * var(--u)) calc(30 * var(--u)) #0000001f;
+}
+.pp-file__tab {
+  position: absolute; left: calc(50% - 780 * var(--u)); top: calc(-80 * var(--u));
+  width: calc(660 * var(--u)); height: calc(81 * var(--u));
+  display: flex; align-items: center; gap: calc(26 * var(--u)); padding-left: calc(70 * var(--u));
+  background: #d9d9cf;
+  clip-path: polygon(0 100%, calc(40 * var(--u)) 0, calc(100% - 70 * var(--u)) 0, 100% 100%);
+  font: 900 calc(34 * var(--u)) / 1 var(--f-heavy); letter-spacing: .02em;
+}
+.pp-file__no { font: calc(26 * var(--u)) / 1 var(--f-mono); color: var(--c-night); }
+.pp-file__no b { font-weight: 400; }
+
+/* ---------- info table ---------- */
+.pp-table {
+  position: absolute; left: calc(50% - 720 * var(--u)); top: calc(110 * var(--u));
+  width: calc(680 * var(--u)); border-collapse: collapse;
+  font: calc(23 * var(--u)) / 1.35 var(--f-mono); color: #1d2326;
+}
+.pp-table tr { border-bottom: 1px solid #00000059; }
+.pp-table th, .pp-table td { padding: calc(18 * var(--u)) calc(22 * var(--u)); vertical-align: middle; text-align: left; font-weight: 400; }
+.pp-table th { width: calc(210 * var(--u)); text-align: center; border-right: 1px solid #00000059; color: var(--c-night); }
+#f-status { color: var(--c-blue); }
+.pp[data-state="attached"] #f-status { color: #000; }
+
+/* ---------- photo card ---------- */
+.pp-card {
+  position: absolute; left: calc(50% + 170 * var(--u)); top: calc(-40 * var(--u));
+  width: calc(400 * var(--u)); padding: calc(24 * var(--u)) calc(24 * var(--u)) 0;
+  background: var(--c-paper-white);
+  box-shadow: 0 calc(18 * var(--u)) calc(50 * var(--u)) #00000038, 0 0 0 1px #0000000f;
+  transform: translateY(calc(-14 * var(--u))) scale(1.02); transform-origin: 50% 0;
+  transition: transform .9s cubic-bezier(.3, 1.4, .5, 1), box-shadow .9s ease;
+}
+.pp[data-state="attached"] .pp-card {
+  transform: rotate(2.6deg);
+  box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) #0000002e, 0 0 0 1px #0000000f;
+}
+.pp-window { position: relative; aspect-ratio: 7 / 9; background: #fff; overflow: hidden; }
+.pp-window video, .pp-window canvas, .pp-window img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pp-window video { transform: scaleX(-1); opacity: 0; }      /* the canvas shows the processed picture */
+.pp-window img { display: none; }
+.pp[data-state="attached"] .pp-window img { display: block; }
+.pp[data-state="attached"] .pp-window canvas, .pp[data-state="attached"] .pp-guide { display: none; }
+
+/* head guide, like a passport-photo booth */
+.pp-guide { position: absolute; inset: 0; pointer-events: none; }
+.pp-guide span {
+  position: absolute; left: 22%; right: 22%; top: 12%; height: 56%;
+  border: 1.5px dashed #47677f99; border-radius: 50%;
+}
+.pp-guide::before, .pp-guide::after { content: ""; position: absolute; left: 8%; right: 8%; border-top: 1px solid #47677f40; }
+.pp-guide::before { top: 12%; } .pp-guide::after { top: 68%; }
+
+.pp-count {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  font: calc(150 * var(--u)) / 1 var(--f-mono); color: #fff;
+  text-shadow: 0 0 calc(20 * var(--u)) #47677f, 0 0 2px #000;
+}
+.pp-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.pp-flash.is-on { animation: pp-flash .7s ease-out; }
+@keyframes pp-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+.pp-msg {
+  position: absolute; inset: 0; margin: 0; display: none; place-items: center; text-align: center;
+  padding: 0 calc(30 * var(--u)); background: var(--c-night);
+  font: calc(22 * var(--u)) / 1.4 var(--f-mono); color: var(--c-glow); text-shadow: var(--glow);
+}
+.pp[data-state="loading"] .pp-msg, .pp[data-state="denied"] .pp-msg { display: grid; }
+
+.pp-card__caption {
+  margin: 0; height: calc(78 * var(--u)); display: flex; align-items: center; justify-content: center;
+  font: calc(22 * var(--u)) / 1 var(--f-mono); color: var(--c-night); letter-spacing: .03em;
+}
+
+/* paper clip: slides on when the photo is attached */
+.pp-clip {
+  position: absolute; z-index: 2; right: calc(70 * var(--u)); top: calc(-62 * var(--u));
+  width: calc(46 * var(--u)); height: calc(146 * var(--u)); overflow: visible;
+  filter: drop-shadow(1px calc(3 * var(--u)) calc(3 * var(--u)) #0000004d);
+  opacity: 0; transform: translateY(calc(-60 * var(--u)));
+  transition: opacity .3s ease, transform .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+.pp[data-state="attached"] .pp-clip { opacity: 1; transform: none; transition-delay: .55s; }
+
+/* ---------- buttons ---------- */
+.pp-actions {
+  position: absolute; left: calc(50% + 170 * var(--u)); top: calc(550 * var(--u)); width: calc(400 * var(--u));
+  display: flex; justify-content: center; gap: calc(24 * var(--u));
+}
+.pp-btn {
+  height: calc(62 * var(--u)); padding: 0 calc(34 * var(--u));
+  font: 900 calc(28 * var(--u)) / normal var(--f-display); white-space: nowrap; cursor: pointer;
+}
+.pp-btn--ink { background: var(--c-ink); border: 1px solid #000; color: var(--c-glow); }
+.pp-btn--light { background: var(--c-stone); border: 1px solid var(--c-line); color: #000; }
+.pp-btn:disabled { cursor: default; opacity: .45; }
+.pp-btn:focus-visible { outline: 1px dashed var(--c-night); outline-offset: 4px; }
+#btn-retake { display: none; }
+.pp[data-state="attached"] #btn-retake { display: block; }
+.pp[data-state="attached"] #btn-shot, .pp[data-state="counting"] #btn-shot { display: none; }
+
+/* ---------- phones: one column, the page scrolls ---------- */
+@media (max-aspect-ratio: 4/5), (max-width: 700px) {
+  html:has(body.photo-page), body.photo-page { height: auto; min-height: 100%; overflow: auto; }
+  .pp-file { display: flex; flex-direction: column; }
+  .pp-card { order: 1; } .pp-actions { order: 2; } .pp-table { order: 3; }
+  .pp { position: relative; inset: auto; display: flow-root; min-height: 100dvh; overflow: visible; padding-bottom: calc(80 * var(--u)); }
+  .pp-profession { position: absolute; height: calc(620 * var(--u)); }
+  .pp-profession img { object-position: 75% 74%; }
+  .pp-logo { left: calc(40 * var(--u)); top: calc(40 * var(--u)); width: calc(230 * var(--u)); }
+  .pp-tagline { font-size: calc(26 * var(--u)); }
+  .pp-file { position: relative; top: auto; margin-top: calc(560 * var(--u)); padding: calc(0.1 * var(--u)) 0 calc(60 * var(--u)); min-height: calc(100dvh - 560 * var(--u)); }
+  .pp-file__tab { left: calc(30 * var(--u)); top: calc(-74 * var(--u)); width: calc(640 * var(--u)); height: calc(75 * var(--u)); padding-left: calc(56 * var(--u)); font-size: calc(36 * var(--u)); }
+  .pp-file__no { font-size: calc(28 * var(--u)); }
+  .pp-card { position: relative; left: auto; top: auto; width: calc(600 * var(--u)); margin: calc(50 * var(--u)) auto 0; padding: calc(30 * var(--u)) calc(30 * var(--u)) 0; }
+  .pp-card__caption { height: calc(100 * var(--u)); font-size: calc(30 * var(--u)); }
+  .pp-count { font-size: calc(220 * var(--u)); }
+  .pp-msg { font-size: calc(32 * var(--u)); }
+  .pp-clip { right: calc(100 * var(--u)); top: calc(-80 * var(--u)); width: calc(60 * var(--u)); height: calc(190 * var(--u)); }
+  .pp-actions { position: relative; left: auto; top: auto; width: auto; margin: calc(50 * var(--u)) 0 calc(40 * var(--u)); }
+  .pp-btn { height: calc(90 * var(--u)); padding: 0 calc(50 * var(--u)); font-size: calc(38 * var(--u)); }
+  .pp-table { position: relative; left: auto; top: auto; width: calc(820 * var(--u)); margin: 0 auto; font-size: calc(30 * var(--u)); }
+  .pp-table th { width: calc(260 * var(--u)); }
+}
