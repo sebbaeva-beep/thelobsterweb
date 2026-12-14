@@ -218,5 +218,12 @@ btnRetake.addEventListener("click", () => {
   startCamera();
 });
 
+// arriving from the questionnaire: the page opens out of a glowing point
+if (sessionStorage.getItem("lobster.enter") === "dot") {
+  sessionStorage.removeItem("lobster.enter");
+  document.body.classList.add("from-dot");
+  setTimeout(() => document.body.classList.remove("from-dot"), 1300);
+}
+
 if (state.photo) attach(state.photo);
 else startCamera();

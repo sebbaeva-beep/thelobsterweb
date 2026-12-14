@@ -687,8 +687,29 @@
       if (isOn) select(li, false);
       else if (state.preferences.length < MAX) select(li, true);
       else { chooseEl.classList.remove("shake"); void chooseEl.offsetWidth; chooseEl.classList.add("shake"); }
+      afterChoice();
     });
   });
+
+  /* TRY-OUT: three options chosen → the screen collapses into a point
+     and the "take a pic" page (photo.html) opens out of it.
+     To remove: delete this block and the afterChoice() call above. */
+  let goTimer = 0;
+  function afterChoice() {
+    clearTimeout(goTimer);
+    if (state.preferences.length === MAX) goTimer = setTimeout(goToPhoto, t(2200));
+  }
+  function goToPhoto() {
+    if (state.preferences.length !== MAX) return;
+    sessionStorage.setItem("lobster.enter", "dot");
+    if (reduced) { location.href = "photo.html"; return; }
+    const dot = document.createElement("div");
+    dot.className = "collapse-dot is-on";
+    document.body.append(dot);
+    document.body.classList.add("is-collapsing");
+    assessment.classList.add("is-collapsing");
+    setTimeout(() => { location.href = "photo.html"; }, 1050);
+  }
 
   function restoreSelection() {
     const saved = state.preferences.slice(0, MAX);

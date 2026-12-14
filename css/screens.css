@@ -415,7 +415,8 @@ body.is-leaving main, body.is-leaving .sound-toggle { opacity: 0; transition: op
    and the folder screen opens out of that point
    ========================================================= */
 body.is-collapsing { background: #12181b; }
-#login.is-collapsing { animation: collapse-screen .9s cubic-bezier(.6, 0, .4, 1) forwards; transform-origin: 50% 50%; }
+body.is-collapsing .scene:not(.is-collapsing):not(.is-emerging), body.is-collapsing .scanline { visibility: hidden !important; }
+#login.is-collapsing, #assessment.is-collapsing { animation: collapse-screen .9s cubic-bezier(.6, 0, .4, 1) forwards; transform-origin: 50% 50%; }
 @keyframes collapse-screen {
   0%   { transform: scale(1, 1); filter: brightness(1); }
   55%  { transform: scale(1, .004); filter: brightness(2.2); }
