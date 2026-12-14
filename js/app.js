@@ -26,6 +26,92 @@
   const save = () => sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   window.lobster = { state };                     // for future questionnaire stages
 
+  /* ---------- sound ----------------------------------------------
+     Old mechanical computer keyboard, synthesised with Web Audio
+     (no audio files). Browsers only allow sound after the first
+     click / key press, so it starts then. SOUND switch = on/off. */
+  const sound = (() => {
+    const toggle = $("#sound-toggle");
+    let on = localStorage.getItem("lobster.sound") !== "off";
+    let ctx = null, noise = null, master = null, unlocked = false;
+
+    function init() {
+      if (ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.6;
+      master.connect(ctx.destination);
+      noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.08), ctx.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    // one short filtered noise burst
+    function burst(at, freq, q, peak, decay, rate = 1) {
+      const src = ctx.createBufferSource();
+      src.buffer = noise;
+      src.playbackRate.value = rate;
+      const f = ctx.createBiquadFilter();
+      f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(peak, at + 0.0015);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+      src.connect(f).connect(g).connect(master);
+      src.start(at); src.stop(at + decay + 0.01);
+    }
+    function thock(at, freq, peak, decay) {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(freq, at);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.5, at + decay);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(peak, at);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+      o.connect(g).connect(master);
+      o.start(at); o.stop(at + decay + 0.01);
+    }
+    function key(ch = "a") {
+      if (!on || !unlocked || !ctx) return;
+      const now = ctx.currentTime + 0.005;
+      const r = Math.random();
+      if (ch === " ") {
+        // big space bar: hollow clack with a little stabiliser rattle
+        burst(now, 1400, 0.9, 0.35, 0.03);
+        burst(now + 0.028, 700, 0.8, 0.45, 0.07, 0.8);
+        thock(now + 0.028, 140, 0.25, 0.07);
+        burst(now + 0.06, 2600, 3, 0.08, 0.02);
+        return;
+      }
+      // switch click (spring buckling) …
+      burst(now, 3800 + r * 1400, 2.5, 0.35, 0.012, 1.2);
+      // … then the key cap bottoming out on the plate
+      const out = now + 0.022 + r * 0.012;
+      burst(out, 1500 + r * 500, 1.1, 0.5, 0.045);
+      thock(out, 210 + r * 60, 0.22, 0.045);
+    }
+    function render() {
+      toggle.textContent = on ? "SOUND: ON" : "SOUND: OFF";
+      toggle.setAttribute("aria-pressed", String(on));
+    }
+    function unlock() {
+      if (unlocked) return;
+      unlocked = true;
+      init();
+      ctx?.resume();
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
+    toggle.addEventListener("click", () => {
+      on = !on;
+      localStorage.setItem("lobster.sound", on ? "on" : "off");
+      unlock();
+      render();
+    });
+    render();
+    return { key };
+  })();
+
   /* ---------- old-terminal typewriter (dark screens) ----------
      Every element with data-type starts empty and is typed out
      character by character. The untyped rest stays in the layout,
@@ -48,6 +134,7 @@
     if (reduced) { el.textContent = full; return; }
     for (let i = 1; i <= full.length; i++) {
       twRender(el, i, true);
+      sound.key(full[i - 1]);
       const ch = full[i - 1];
       await wait(speed * (0.55 + Math.random() * 0.9) + (ch === " " ? speed * 0.6 : 0) + (/[:.?,]/.test(ch) ? speed * 3 : 0));
     }
@@ -75,6 +162,7 @@
 
   function show(name) {
     current = name;
+    document.body.dataset.scene = name;
     Object.entries(scenes).forEach(([key, el]) => el.classList.toggle("is-active", key === name));
     $('meta[name="theme-color"]').setAttribute("content", name === "folder" ? "#e1e1d7" : "#323c41");
     onEnter[name]?.();
@@ -90,7 +178,7 @@
   const verifyBtn = $(".btn-verify");
   const codeEl = $(".code");
 
-  idInput.addEventListener("input", () => { idValue.textContent = idInput.value; });
+  idInput.addEventListener("input", (e) => { idValue.textContent = idInput.value; sound.key(e.data || "a"); });
 
   // 01: the screen appears first, then the system types its words
   (async () => {
@@ -357,6 +445,7 @@
     const now = up >= 0.5 ? "assessment" : "folder";
     if (now !== current) {
       current = now;
+      document.body.dataset.scene = now;
       folderScene.classList.toggle("is-active", now === "folder");
       assessment.classList.toggle("is-active", now === "assessment");
     }

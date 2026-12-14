@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/screens.css">
 </head>
-<body>
+<body data-scene="login">
 <main id="app">
 
   <!-- =====================================================
@@ -138,6 +138,8 @@
 
 </main>
 <div class="scanline" id="scanline" aria-hidden="true"></div>
+<!-- keyboard sound is synthesised in js/app.js -->
+<button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">SOUND: ON</button>
 <script src="js/app.js"></script>
 </body>
 </html>

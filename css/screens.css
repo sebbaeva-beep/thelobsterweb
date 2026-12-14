@@ -359,3 +359,13 @@
   background: linear-gradient(to top, rgba(175, 214, 249, .28), rgba(175, 214, 249, 0));
 }
 .scanline.is-up::before { bottom: auto; top: 1px; background: linear-gradient(to bottom, rgba(175, 214, 249, .22), rgba(175, 214, 249, 0)); }
+
+/* ---------- Sound switch ---------- */
+.sound-toggle {
+  position: fixed; z-index: 60; right: calc(40 * var(--u)); bottom: calc(30 * var(--u));
+  font: calc(20 * var(--u)) / normal var(--f-mono); letter-spacing: .04em;
+  color: var(--c-stone); opacity: .75; cursor: pointer; transition: color .6s, opacity .3s;
+}
+.sound-toggle:hover, .sound-toggle:focus-visible { opacity: 1; outline: none; }
+body[data-scene="folder"] .sound-toggle { color: var(--c-blue); }
+@media (max-aspect-ratio: 4/5), (max-width: 700px) { .sound-toggle { font-size: calc(26 * var(--u)); } }
