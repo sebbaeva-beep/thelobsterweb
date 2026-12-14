@@ -288,9 +288,72 @@
     if (f === 1) enterAssessment();
   }
 
+  /* --- 07: faint pixel images appear where the cursor moves ---
+     Images and their Figma-grid positions are in index.html (data-images on #reveal).
+     The cursor paints a soft mask that slowly fades away again. */
+  const reveal = (() => {
+    const canvas = $("#reveal");
+    const ctx = canvas.getContext("2d");
+    const mask = document.createElement("canvas");
+    const mctx = mask.getContext("2d");
+    const items = JSON.parse(canvas.dataset.images).map((it) => {
+      const img = new Image(); img.src = it.src; return { ...it, img };
+    });
+    let w = 0, h = 0, dpr = 1, last = null, activeUntil = 0;
+
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = mask.width = Math.round(w * dpr);
+      canvas.height = mask.height = Math.round(h * dpr);
+    }
+    addEventListener("resize", resize);
+    resize();
+
+    const unit = () => Math.min(innerWidth / 1728, innerHeight / 1117);
+    function brush(x, y) {
+      const r = 170 * unit() * dpr;
+      const g = mctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, "rgba(0,0,0,.55)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      mctx.fillStyle = g;
+      mctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    folderScene.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || scroll.d < travel() * 0.8) { last = null; return; }
+      const x = e.clientX * dpr, y = e.clientY * dpr;
+      mctx.globalCompositeOperation = "source-over";
+      if (last) {                                   // fill the gaps of fast moves
+        const steps = Math.ceil(Math.hypot(x - last.x, y - last.y) / (30 * dpr));
+        for (let i = 1; i <= steps; i++) brush(last.x + ((x - last.x) * i) / steps, last.y + ((y - last.y) * i) / steps);
+      } else brush(x, y);
+      last = { x, y };
+      activeUntil = performance.now() + 4000;
+    });
+    folderScene.addEventListener("pointerleave", () => { last = null; });
+
+    return function draw() {
+      if (performance.now() > activeUntil) return;
+      if (canvas.clientWidth !== w || canvas.clientHeight !== h) resize();
+      mctx.globalCompositeOperation = "destination-out";   // the trail slowly disappears
+      mctx.fillStyle = "rgba(0,0,0,.025)";
+      mctx.fillRect(0, 0, mask.width, mask.height);
+      const u = unit() * dpr, cx = mask.width / 2, cy = mask.height / 2;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      items.forEach(({ img, x, y, w: iw }) => {
+        if (!img.complete || !img.naturalWidth) return;
+        const dw = iw * u, dh = dw * (img.naturalHeight / img.naturalWidth);
+        ctx.drawImage(img, cx + (x - 864) * u, cy + (y - 558.5) * u, dw, dh);
+      });
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(mask, 0, 0);
+    };
+  })();
+
   function loop() {
     if (current === "folder" || current === "assessment") {
-      if (current === "folder") renderTilt();
+      if (current === "folder") { renderTilt(); reveal(); }
       renderScroll();
     }
     requestAnimationFrame(loop);
