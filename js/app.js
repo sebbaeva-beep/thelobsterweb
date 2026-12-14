@@ -265,15 +265,17 @@
   openBtn.addEventListener("click", openFolder);
 
   /* --- 06 ⇄ 07 ⇄ 08: one reversible scroll timeline ------------------
-     distance 0 … travel          frame 06 → 07 (letter reveals, folder drops)
-     travel … travel × 1.5        the letter page scrolls up, the dark assessment (08) comes from below
-     scrolling up plays everything backwards; scrolling up past the
-     start puts the sheet back into the folder (frame 04)
+     REVEAL  frame 06 → 07: the letter opens, the folder leaves by mid-way
+     READ    nothing moves: time to finish reading
+     SCAN ↓  a glowing blue scan line runs top → bottom over the letter
+     SCAN ↑  the line runs back bottom → top, pulling the dark assessment (08) behind it
+     Scrolling up plays everything backwards; scrolling up past the
+     start puts the sheet back into the folder (frame 04).
      ------------------------------------------------------------------ */
   const scroll = { target: 0, d: 0, lockUntil: 0, upPush: 0 };
   const travel = () => innerHeight * 1.1;
-  const FADE = 0.8;                                  // share of travel used for scrolling up to the assessment
-  const maxDist = () => travel() * (1 + FADE);
+  const SEG = { reveal: 1, read: 0.7, scanDown: 0.6, scanUp: 0.8 };   // lengths, × travel
+  const maxDist = () => travel() * (SEG.reveal + SEG.read + SEG.scanDown + SEG.scanUp);
 
   function addScroll(dy) {
     if (performance.now() < scroll.lockUntil) return;
@@ -317,27 +319,42 @@
   });
 
   const meta = $('meta[name="theme-color"]');
-  let lastFade = 0;
+  const scanLine = $("#scanline");
+  let lastScan = null;
   function renderScroll() {
     scroll.d += (scroll.target - scroll.d) * 0.12;
     if (Math.abs(scroll.target - scroll.d) < 0.5) scroll.d = scroll.target;
-    const p = clamp(scroll.d / travel(), 0, 1);
-    const f = clamp((scroll.d - travel()) / (travel() * FADE), 0, 1);
+    const T = travel();
+    const p = clamp(scroll.d / (T * SEG.reveal), 0, 1);
+    const down = clamp((scroll.d - T * (SEG.reveal + SEG.read)) / (T * SEG.scanDown), 0, 1);
+    const up = clamp((scroll.d - T * (SEG.reveal + SEG.read + SEG.scanDown)) / (T * SEG.scanUp), 0, 1);
     folderScene.style.setProperty("--p", p.toFixed(4));
-    if (f > 0.85) enterAssessment();
-    if (f === lastFade) return;
-    lastFade = f;
-    // the light page (letter + folder) scrolls up and away, the dark assessment comes up from below
-    folderScene.style.transition = assessment.style.transition = "none";
-    folderScene.style.opacity = assessment.style.opacity = "1";
-    folderScene.style.transform = `translateY(${(-f * 100).toFixed(3)}%)`;
-    assessment.style.transform = `translateY(${((1 - f) * 100).toFixed(3)}%)`;
-    folderScene.style.visibility = f < 1 ? "visible" : "hidden";
-    assessment.style.visibility = f > 0 ? "visible" : "hidden";
-    folderScene.style.pointerEvents = f < 0.5 ? "" : "none";
-    assessment.style.pointerEvents = f >= 0.5 ? "" : "none";
-    meta.setAttribute("content", f < 0.5 ? "#e1e1d7" : "#323c41");
-    const now = f >= 0.5 ? "assessment" : "folder";
+    folderScene.style.setProperty("--fp", clamp(p / 0.55, 0, 1).toFixed(4));   // folder gone by mid-way
+    if (up > 0.85) enterAssessment();
+
+    const key = `${down.toFixed(4)}|${up.toFixed(4)}`;
+    if (key === lastScan) return;
+    lastScan = key;
+
+    // scan line: down first, then back up
+    const scanning = down > 0 && up < 1;
+    const y = up > 0 ? 1 - up : down;
+    scanLine.style.visibility = scanning ? "visible" : "hidden";
+    scanLine.style.transform = `translateY(${(y * innerHeight).toFixed(1)}px)`;
+    scanLine.classList.toggle("is-up", up > 0);
+
+    // the dark assessment appears behind the line on its way up
+    assessment.style.transition = "none";
+    assessment.style.opacity = "1";
+    assessment.style.visibility = up > 0 ? "visible" : "hidden";
+    assessment.style.clipPath = up >= 1 ? "none" : `inset(${((1 - up) * 100).toFixed(3)}% 0 0 0)`;
+    folderScene.style.visibility = up < 1 ? "visible" : "hidden";
+    folderScene.style.opacity = up < 1 ? "1" : "";
+    folderScene.style.transition = "none";
+    folderScene.style.pointerEvents = up < 0.5 ? "" : "none";
+    assessment.style.pointerEvents = up >= 0.5 ? "" : "none";
+    meta.setAttribute("content", up < 0.5 ? "#e1e1d7" : "#323c41");
+    const now = up >= 0.5 ? "assessment" : "folder";
     if (now !== current) {
       current = now;
       folderScene.classList.toggle("is-active", now === "folder");
@@ -377,7 +394,7 @@
       mctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     folderScene.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse" || scroll.d < travel() * 0.8) { last = null; return; }
+      if (e.pointerType !== "mouse" || scroll.d < travel() * 0.8 || scroll.d > travel() * (SEG.reveal + SEG.read + SEG.scanDown)) { last = null; return; }
       const x = e.clientX * dpr, y = e.clientY * dpr;
       mctx.globalCompositeOperation = "source-over";
       if (last) {                                   // fill the gaps of fast moves

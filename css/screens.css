@@ -133,7 +133,6 @@
   --sy0: -405.71; --sy1: -405.71;
   --sw0: 559.455; --sw1: 559.455;
   --sh0: 295.974; --sh1: 818.415;
-  --fold-drop: 723.92;           /* how far the folder moves down in frame 07 */
 }
 
 .bg-dot { position: absolute; width: calc(45.097 * var(--u)); height: calc(45.097 * var(--u)); transition: opacity .5s ease, transform .5s var(--ease); }
@@ -200,7 +199,7 @@
   left: calc(50% + (574.89 - 864) * var(--u)); top: calc(50% + (314.67 - 558.5) * var(--u));
   width: calc(595.977 * var(--u)); height: calc(415.637 * var(--u));
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  translate: var(--fold-dx, 0px) calc(var(--fold-dy, 0px) + var(--fold-drop) * var(--p) * var(--u));
+  translate: var(--fold-dx, 0px) calc(var(--fold-dy, 0px) + var(--fp, 0) * 100vh);
   transform-style: preserve-3d;
 }
 .folder .art { --t: -0.24%; --b: -0.24%; --l: -0.17%; --rgt: -0.17%; }
@@ -323,7 +322,7 @@
   #folder[data-state="open"] .btn-trash { left: calc(50% + 150 * var(--u)) !important; top: calc(50% - 720 * var(--u)) !important; }
 
   /* the letter grows to fill most of the screen */
-  #folder { --sx1: -410; --sw1: 820; --sy1: -720; --sh1: 1350; --fold-drop: 1000; }
+  #folder { --sx1: -410; --sw1: 820; --sy1: -720; --sh1: 1350; }
   .letter { padding: calc(60 * var(--u)) calc(50 * var(--u)) 0; }
   .letter__tag { margin-left: 0; width: auto; height: auto; padding: calc(10 * var(--u)) calc(14 * var(--u)); font-size: calc(30 * var(--u)); }
   .letter__title { margin-left: 0; font-size: calc(96 * var(--u)); white-space: normal; }
@@ -344,3 +343,19 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
 }
+
+/* =========================================================
+   Scan line between the letter (07) and the assessment (08)
+   ========================================================= */
+.scanline {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 50; height: 2px; margin-top: -1px;
+  pointer-events: none; visibility: hidden; will-change: transform;
+  background: #dff0ff;
+  box-shadow: 0 0 6px 1px #afd6f9, 0 0 22px 4px rgba(156, 187, 211, .85), 0 0 60px 10px rgba(156, 187, 211, .45);
+}
+/* soft glowing trail behind the line */
+.scanline::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 18vh; bottom: 1px;
+  background: linear-gradient(to top, rgba(175, 214, 249, .28), rgba(175, 214, 249, 0));
+}
+.scanline.is-up::before { bottom: auto; top: 1px; background: linear-gradient(to bottom, rgba(175, 214, 249, .22), rgba(175, 214, 249, 0)); }
