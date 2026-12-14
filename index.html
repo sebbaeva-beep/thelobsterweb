@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>45. your new life</title>
+  <meta name="description" content="Alternative Life Programme — registration.">
+  <meta name="theme-color" content="#323c41">
+  <link rel="icon" href="assets/img/logo-light.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,900&family=Share+Tech+Mono&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/screens.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- =====================================================
+       SCENE 1 — LOGIN  (Figma frames "MacBook Pro 16 - 6 / 8 / 14")
+       states: input → scan → verified
+       ===================================================== -->
+  <section class="scene scene--dark is-active" id="login" data-state="input" aria-label="Identification">
+    <div class="grid" aria-hidden="true"></div>
+
+    <div class="logo size" style="--w:240.146; --h:124.144" role="img" aria-label="45.">
+      <div class="art"><img src="assets/img/logo-light.svg" alt=""></div>
+    </div>
+    <p class="tagline">your new life</p>
+
+    <div class="status">
+      <div class="status__title">REGISTRATION</div>
+      <p class="status__line">STATUS:<span class="status__dot" aria-hidden="true"><span class="art"><img src="assets/img/status-dot.svg" alt=""></span></span>online</p>
+    </div>
+
+    <div class="frame frame--large size" aria-hidden="true"><div class="art"><img src="assets/img/frame-large.svg" alt=""></div></div>
+    <div class="frame frame--verified size" aria-hidden="true"><div class="art"><img src="assets/img/frame-verified.svg" alt=""></div></div>
+
+    <form class="login-form fade" id="login-form" autocomplete="off">
+      <h1 class="glow-text pos-r" style="--r:1007.88; --y:497.54">Identify yourself</h1>
+      <label class="glow-text pos-r" style="--r:851.07; --y:585.46" for="id-number">ID number:</label>
+      <span class="id-field glow-text pos" style="--x:864.65; --y:585.46">
+        <input id="id-number" name="id" inputmode="numeric" maxlength="12" spellcheck="false">
+        <span class="id-field__mask" aria-hidden="true">*****</span><span class="id-field__caret" aria-hidden="true"></span>
+      </span>
+    </form>
+
+    <p class="code glow-text fade" aria-live="polite">Z T Y D I S P W</p>
+    <p class="verified glow-text fade">V E R I F I E D</p>
+
+    <button class="btn-verify" type="submit" form="login-form">VERIFY</button>
+  </section>
+
+  <!-- =====================================================
+       SCENE 2 — REGISTRATION FOLDER + LETTER
+       (frames "MacBook Pro 16 - 12 / 15 / 16 / 17")
+       states: closed → paper → letter   (+ class "trash-escaped")
+       ===================================================== -->
+  <section class="scene scene--light" id="folder" data-state="closed" aria-label="Registration message">
+    <div class="logo size" style="--w:240.146; --h:124.144" role="img" aria-label="45.">
+      <div class="art"><img src="assets/img/logo-dark.svg" alt=""></div>
+    </div>
+    <p class="tagline">your new life</p>
+
+    <div class="bg-dot pos" style="--x:1417;    --y:314.67"  aria-hidden="true"><img src="assets/img/dot-dark.svg" alt=""></div>
+    <div class="bg-dot pos" style="--x:130.9;   --y:568.57"  aria-hidden="true"><img src="assets/img/dot-dark.svg" alt=""></div>
+    <div class="bg-dot pos" style="--x:331;     --y:1011.47" aria-hidden="true"><img src="assets/img/dot-dark.svg" alt=""></div>
+    <div class="bg-dot pos" style="--x:537.9;   --y:153.4"   aria-hidden="true"><img src="assets/img/dot-dark.svg" alt=""></div>
+    <div class="bg-dot pos" style="--x:1417;    --y:829.72"  aria-hidden="true"><img src="assets/img/dot-dark.svg" alt=""></div>
+
+    <article class="paper" id="paper" aria-label="Official notification">
+      <p class="paper__hint">swipe up to see the messege</p>
+      <div class="letter">
+        <p class="letter__tag">official notification</p>
+        <h2 class="letter__title">YOUR FUTURE<br>STARTS TODAY.</h2>
+        <div class="letter__body">
+          <p>Dear Citizen,</p>
+          <p>Congratulations on turning 25.</p>
+          <p>According to our records, you are currently single and are therefore required to register for the Alternative Life Programme.</p>
+          <p>You have <mark>five years</mark> to find a suitable partner. If you remain single by the <mark>age of 30</mark>, you will be transformed into an animal of your choice.</p>
+          <p>To help you make the right decision, we have prepared a personalised selection of alternative life forms.</p>
+          <p>Your future is in your hands.</p>
+        </div>
+        <button class="letter__next" id="letter-next" type="button" aria-label="Continue"><img src="assets/img/arrow-down.svg" alt=""></button>
+      </div>
+    </article>
+
+    <div class="folder" aria-hidden="true">
+      <div class="art"><img src="assets/img/folder.svg" alt=""></div>
+      <p class="folder__label">REGISTRATION</p>
+    </div>
+
+    <button class="btn-light btn-trash" id="btn-trash" type="button">send to trash</button>
+    <button class="btn-ink btn-open" id="btn-open" type="button">open message</button>
+  </section>
+
+  <!-- =====================================================
+       SCENE 3 — PERSONAL ASSESMENT
+       (frames "MacBook Pro 16 - 19 / 20 / 21")
+       states: intro → choose
+       ===================================================== -->
+  <section class="scene scene--dark" id="assessment" data-state="intro" aria-label="Personal assessment">
+    <div class="grid" aria-hidden="true"></div>
+
+    <div class="logo size" style="--w:240.146; --h:124.144" role="img" aria-label="45.">
+      <div class="art"><img src="assets/img/logo-light.svg" alt=""></div>
+    </div>
+    <p class="tagline">your new life</p>
+
+    <div class="status">
+      <div class="status__title">PERSONAL ASSESMENT</div>
+      <p class="status__line">STATUS:<span class="status__dot" aria-hidden="true"><span class="art"><img src="assets/img/status-dot.svg" alt=""></span></span>online</p>
+    </div>
+
+    <p class="choose" id="choose">CHOOSE THREE OPTIONS <span class="choose__count" id="choose-count"></span></p>
+
+    <div class="frame frame--small size" aria-hidden="true"><div class="art"><img src="assets/img/frame-small.svg" alt=""></div></div>
+    <div class="frame frame--medium size" id="question-frame" aria-hidden="true"><div class="art"><img src="assets/img/frame-medium.svg" alt=""></div></div>
+    <h2 class="question">WHAT DEFINES<br>YOUR FUTURE</h2>
+
+    <div id="connectors" aria-hidden="true"></div>
+
+    <!-- positions of the dots are in css/screens.css (".option[data-key=…]") -->
+    <ul class="options" aria-label="Choose three options">
+      <li class="option" data-key="physical"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Physical activity</button></li>
+      <li class="option" data-key="creativity"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Creativity</button></li>
+      <li class="option" data-key="communication"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Communication</button></li>
+      <li class="option" data-key="people"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Working with people</button></li>
+      <li class="option" data-key="organization"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Organization</button></li>
+      <li class="option" data-key="technology"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Technology</button></li>
+    </ul>
+  </section>
+
+</main>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+/* =========================================================
+   45. your new life — base styles & design tokens
+   All values come from the Figma file "The Lobster — Concept
+   Presentation", Section 1 (frames are 1728 × 1117 px).
+   ========================================================= */
+
+/* ---------- Fonts ----------------------------------------
+   Design fonts: "Arbel Hagilda" (mono-style text) and
+   "Avenir Black" / "Avenir Next Heavy" (headings, buttons).
+   - Avenir is used automatically on Macs/iPhones (built in).
+   - Arbel Hagilda: drop the licensed file into
+     assets/fonts/ArbelHagilda-Regular.woff2 and it is picked up.
+   Everyone else gets the closest free Google font.
+   --------------------------------------------------------- */
+@font-face {
+  font-family: "Lobster Mono";
+  src: url("../assets/fonts/ArbelHagilda-Regular.woff2") format("woff2"),
+       local("Arbel Hagilda"), local("ArbelHagilda-Regular"), local("ArbelHagilda");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lobster Display";
+  src: local("Avenir Black"), local("Avenir-Black");
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lobster Heavy";
+  src: local("Avenir Next Heavy"), local("AvenirNext-Heavy");
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  /* colours */
+  --c-night: #323c41;        /* dark screens background */
+  --c-night-deep: #1b252a;   /* VERIFY button */
+  --c-ink: #242b2f;          /* folder, "open message" */
+  --c-paper: #e1e1d7;        /* light screens background */
+  --c-paper-white: #f9f6f1;  /* sheet inside folder */
+  --c-paper-grey: #d3d3c9;   /* sheet pulled out */
+  --c-stone: #cdcfc8;        /* light buttons, muted text */
+  --c-glow: #eeeee2;         /* glowing text */
+  --c-bright: #f9f9eb;       /* login text */
+  --c-blue: #47677f;         /* logo + tagline on light screens */
+  --c-sky: #9cbbd3;          /* status dot, highlights, selected option */
+  --c-line: #362f2c;         /* thin borders on light screens */
+
+  /* type */
+  --f-mono: "Lobster Mono", "Share Tech Mono", ui-monospace, monospace;
+  --f-display: "Lobster Display", "Nunito Sans", "Avenir", system-ui, sans-serif;
+  --f-heavy: "Lobster Heavy", "Lobster Display", "Nunito Sans", system-ui, sans-serif;
+
+  /* 1 design pixel. The whole 1728 × 1117 composition is scaled
+     to fit the window; every size below is "N * var(--u)". */
+  --u: min(calc(100vw / 1728), calc(100vh / 1117));
+  --u: min(calc(100vw / 1728), calc(100dvh / 1117));
+
+  --glow: 0 0 calc(11.7 * var(--u)) var(--c-glow);
+  --ease: cubic-bezier(.65, 0, .35, 1);
+}
+
+/* Phones / narrow portrait windows: use a 900-px-wide design grid */
+@media (max-aspect-ratio: 4/5), (max-width: 700px) {
+  :root { --u: calc(100vw / 900); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--c-night);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-family: var(--f-mono);
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: inherit; }
+img { display: block; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- Positioning helpers ---------------------------
+   Put design coordinates straight from Figma on an element:
+     .pos      top-left corner at (--x, --y)  (relative to frame centre,
+               so the composition stays centred on any screen)
+     .pos-r    right edge at --r, top at --y   (right-aligned text)
+     .pos-cx   horizontally centred on --cx, top at --y
+     .size     width --w, height --h
+   Example: <p class="pos" style="--x:683; --y:497">…</p>
+   --------------------------------------------------------- */
+.pos, .pos-r, .pos-cx { position: absolute; top: calc(50% + (var(--y) - 558.5) * var(--u)); }
+.pos    { left: calc(50% + (var(--x) - 864) * var(--u)); }
+.pos-r  { right: calc(50% - (var(--r) - 864) * var(--u)); text-align: right; white-space: nowrap; }
+.pos-cx { left: calc(50% + (var(--cx) - 864) * var(--u)); transform: translateX(-50%); white-space: nowrap; text-align: center; }
+.size   { width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
+
+/* SVG exported from Figma with its shadow/glow margin.
+   --t/--rgt/--b/--l are the negative insets Figma reported. */
+.art { position: absolute; inset: var(--t, 0) var(--rgt, 0) var(--b, 0) var(--l, 0); width: auto; height: auto; }
+.art > img { width: 100%; height: 100%; }
