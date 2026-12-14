@@ -210,13 +210,13 @@
 
   /* --- 06 ⇄ 07 ⇄ 08: one reversible scroll timeline ------------------
      distance 0 … travel          frame 06 → 07 (letter reveals, folder drops)
-     travel … travel × 1.5        letter crossfades into the dark assessment (08)
+     travel … travel × 1.5        the letter page scrolls up, the dark assessment (08) comes from below
      scrolling up plays everything backwards; scrolling up past the
      start puts the sheet back into the folder (frame 04)
      ------------------------------------------------------------------ */
   const scroll = { target: 0, d: 0, lockUntil: 0, upPush: 0 };
   const travel = () => innerHeight * 1.1;
-  const FADE = 0.5;                                  // share of travel used for the crossfade
+  const FADE = 0.8;                                  // share of travel used for scrolling up to the assessment
   const maxDist = () => travel() * (1 + FADE);
 
   function addScroll(dy) {
@@ -270,10 +270,11 @@
     folderScene.style.setProperty("--p", p.toFixed(4));
     if (f === lastFade) return;
     lastFade = f;
-    // crossfade folder ⇄ assessment, driven by scroll
+    // the light page (letter + folder) scrolls up and away, the dark assessment comes up from below
     folderScene.style.transition = assessment.style.transition = "none";
-    folderScene.style.opacity = String(1 - f);
-    assessment.style.opacity = String(f);
+    folderScene.style.opacity = assessment.style.opacity = "1";
+    folderScene.style.transform = `translateY(${(-f * 100).toFixed(3)}%)`;
+    assessment.style.transform = `translateY(${((1 - f) * 100).toFixed(3)}%)`;
     folderScene.style.visibility = f < 1 ? "visible" : "hidden";
     assessment.style.visibility = f > 0 ? "visible" : "hidden";
     folderScene.style.pointerEvents = f < 0.5 ? "" : "none";
