@@ -53,6 +53,11 @@
                margin: 0 calc(10 * var(--u)) 0 calc(16.4 * var(--u)); }
 .status__dot .art { --t: -55.22%; --b: -55.22%; --l: -55.22%; --rgt: -55.22%; }
 
+/* ---------- Typewriter ---------- */
+.tw-rest, .tw-hidden { visibility: hidden; }
+.tw-caret { display: inline-block; position: relative; width: 0; height: 1em; vertical-align: -0.12em; }
+.tw-caret::after { content: ""; position: absolute; left: .05em; top: 0; width: .55em; height: 1em; background: currentColor; }
+
 /* ---------- Shared ---------- */
 .glow-text { color: var(--c-bright); text-shadow: var(--glow); font-size: calc(36 * var(--u)); margin: 0; line-height: normal; }
 

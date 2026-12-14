@@ -28,20 +28,20 @@
     <div class="logo size" style="--w:240.146; --h:124.144" role="img" aria-label="45.">
       <div class="art"><img src="assets/img/logo-light.svg" alt=""></div>
     </div>
-    <p class="tagline">your new life</p>
+    <p class="tagline" data-type>your new life</p>
 
     <div class="status">
-      <div class="status__title">REGISTRATION</div>
-      <p class="status__line">STATUS:<span class="status__dot" aria-hidden="true"><span class="art"><img src="assets/img/status-dot.svg" alt=""></span></span>online</p>
+      <div class="status__title"><span data-type>REGISTRATION</span></div>
+      <p class="status__line"><span data-type>STATUS:</span><span class="status__dot" aria-hidden="true"><span class="art"><img src="assets/img/status-dot.svg" alt=""></span></span><span data-type>online</span></p>
     </div>
 
     <div class="frame frame--large size" aria-hidden="true"><div class="art"><img src="assets/img/frame-large.svg" alt=""></div></div>
     <div class="frame frame--verified size" aria-hidden="true"><div class="art"><img src="assets/img/frame-verified.svg" alt=""></div></div>
 
     <form class="login-form fade" id="login-form" autocomplete="off">
-      <h1 class="glow-text pos-r" style="--r:1007.88; --y:497.54">Identify yourself</h1>
-      <label class="glow-text pos-r" style="--r:851.07; --y:585.46" for="id-number">ID number:</label>
-      <span class="id-field glow-text pos" style="--x:864.65; --y:585.46">
+      <h1 class="glow-text pos-r" style="--r:1007.88; --y:497.54"><span data-type>Identify yourself</span></h1>
+      <label class="glow-text pos-r" style="--r:851.07; --y:585.46" for="id-number"><span data-type>ID number:</span></label>
+      <span class="id-field glow-text pos tw-hidden" style="--x:864.65; --y:585.46">
         <input id="id-number" name="id" maxlength="16" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
         <span class="id-field__value" aria-hidden="true"></span><span class="id-field__caret" aria-hidden="true"></span>
       </span>
@@ -49,7 +49,7 @@
 
     <p class="code glow-text" aria-live="polite" aria-label="Verified"></p>
 
-    <button class="btn-verify" type="submit" form="login-form">VERIFY</button>
+    <button class="btn-verify" type="submit" form="login-form"><span data-type>VERIFY</span></button>
   </section>
 
   <!-- =====================================================
@@ -110,29 +110,29 @@
     <div class="logo size" style="--w:240.146; --h:124.144" role="img" aria-label="45.">
       <div class="art"><img src="assets/img/logo-light.svg" alt=""></div>
     </div>
-    <p class="tagline">your new life</p>
+    <p class="tagline" data-type>your new life</p>
 
     <div class="status">
-      <div class="status__title">PERSONAL ASSESSMENT</div>
-      <p class="status__line">STATUS:<span class="status__dot" aria-hidden="true"><span class="art"><img src="assets/img/status-dot.svg" alt=""></span></span>online</p>
+      <div class="status__title"><span data-type>PERSONAL ASSESSMENT</span></div>
+      <p class="status__line"><span data-type>STATUS:</span><span class="status__dot" aria-hidden="true"><span class="art"><img src="assets/img/status-dot.svg" alt=""></span></span><span data-type>online</span></p>
     </div>
 
-    <p class="choose" id="choose">CHOOSE THREE OPTIONS</p>
+    <p class="choose" id="choose"><span data-type>CHOOSE THREE OPTIONS</span></p>
 
     <div class="frame frame--small size" aria-hidden="true"><div class="art"><img src="assets/img/frame-small.svg" alt=""></div></div>
     <div class="frame frame--medium size" id="question-frame" aria-hidden="true"><div class="art"><img src="assets/img/frame-medium.svg" alt=""></div></div>
-    <h2 class="question">WHAT DEFINES<br>YOUR FUTURE?</h2>
+    <h2 class="question"><span data-type>WHAT DEFINES</span><br><span data-type>YOUR FUTURE?</span></h2>
 
     <div id="connectors" aria-hidden="true"></div>
 
     <!-- positions of the dots are in css/screens.css (".option[data-key=…]") -->
     <ul class="options" aria-label="Choose three options">
-      <li class="option" data-key="physical"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Physical activity</button></li>
-      <li class="option" data-key="creativity"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Creativity</button></li>
-      <li class="option" data-key="communication"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Communication</button></li>
-      <li class="option" data-key="people"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Working with people</button></li>
-      <li class="option" data-key="organization"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Organization</button></li>
-      <li class="option" data-key="technology"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span>Technology</button></li>
+      <li class="option" data-key="physical"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span><span class="option__label" data-type>Physical activity</span></button></li>
+      <li class="option" data-key="creativity"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span><span class="option__label" data-type>Creativity</span></button></li>
+      <li class="option" data-key="communication"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span><span class="option__label" data-type>Communication</span></button></li>
+      <li class="option" data-key="people"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span><span class="option__label" data-type>Working with people</span></button></li>
+      <li class="option" data-key="organization"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span><span class="option__label" data-type>Organization</span></button></li>
+      <li class="option" data-key="technology"><button type="button" aria-pressed="false"><span class="option__dot"><img class="idle" src="assets/img/option-dot.svg" alt=""><img class="on" src="assets/img/option-dot-active.svg" alt=""></span><span class="option__label" data-type>Technology</span></button></li>
     </ul>
   </section>
 

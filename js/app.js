@@ -26,6 +26,48 @@
   const save = () => sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   window.lobster = { state };                     // for future questionnaire stages
 
+  /* ---------- old-terminal typewriter (dark screens) ----------
+     Every element with data-type starts empty and is typed out
+     character by character. The untyped rest stays in the layout,
+     invisible, so nothing jumps while typing. */
+  const esc = (x) => x.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function twRender(el, n, caret) {
+    const full = el.dataset.full;
+    el.innerHTML = esc(full.slice(0, n)) + (caret ? '<span class="tw-caret"></span>' : "") +
+                   '<span class="tw-rest">' + esc(full.slice(n)) + "</span>";
+  }
+  function twPrepare(root) {
+    $$("[data-type]", root).forEach((el) => {
+      if (el.dataset.full == null) el.dataset.full = el.textContent;
+      twRender(el, 0, false);
+    });
+    $$(".status__dot", root).forEach((d) => d.classList.add("tw-hidden"));
+  }
+  async function type(el, speed = 42) {
+    const full = el.dataset.full;
+    if (reduced) { el.textContent = full; return; }
+    for (let i = 1; i <= full.length; i++) {
+      twRender(el, i, true);
+      const ch = full[i - 1];
+      await wait(speed * (0.55 + Math.random() * 0.9) + (ch === " " ? speed * 0.6 : 0) + (/[:.?,]/.test(ch) ? speed * 3 : 0));
+    }
+    await wait(speed * 2);
+    el.textContent = full;
+  }
+  async function typeHeader(root) {
+    await type($(".tagline", root));
+    await wait(t(150));
+    await type($(".status__title [data-type]", root), 48);
+    await wait(t(120));
+    const [label, value] = $$(".status__line [data-type]", root);
+    await type(label);
+    $(".status__dot", root).classList.remove("tw-hidden");
+    await wait(t(160));
+    await type(value);
+  }
+  twPrepare($("#login"));
+  twPrepare($("#assessment"));
+
   /* ---------- scene switching ---------- */
   const scenes = { login: $("#login"), folder: $("#folder"), assessment: $("#assessment") };
   const onEnter = { folder: enterFolder, assessment: enterAssessment };
@@ -49,8 +91,22 @@
   const codeEl = $(".code");
 
   idInput.addEventListener("input", () => { idValue.textContent = idInput.value; });
+
+  // 01: the screen appears first, then the system types its words
+  (async () => {
+    if (location.hash.length > 1) return;
+    await wait(t(700));
+    await typeHeader(login);
+    await wait(t(350));
+    await type($(".login-form h1 [data-type]"), 55);
+    await wait(t(250));
+    await type($(".login-form label [data-type]"));
+    $(".id-field").classList.remove("tw-hidden");
+    if (finePointer) idInput.focus({ preventScroll: true });
+    await wait(t(300));
+    await type($(".btn-verify [data-type]"), 60);
+  })();
   $(".id-field").addEventListener("click", () => idInput.focus());
-  if (finePointer) idInput.focus({ preventScroll: true });
 
   const WORD = "VERIFIED";
   const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -268,6 +324,7 @@
     const p = clamp(scroll.d / travel(), 0, 1);
     const f = clamp((scroll.d - travel()) / (travel() * FADE), 0, 1);
     folderScene.style.setProperty("--p", p.toFixed(4));
+    if (f > 0.85) enterAssessment();
     if (f === lastFade) return;
     lastFade = f;
     // the light page (letter + folder) scrolls up and away, the dark assessment comes up from below
@@ -286,7 +343,6 @@
       folderScene.classList.toggle("is-active", now === "folder");
       assessment.classList.toggle("is-active", now === "assessment");
     }
-    if (f === 1) enterAssessment();
   }
 
   /* --- 07: faint pixel images appear where the cursor moves ---
@@ -374,14 +430,25 @@
   const options = $$(".option", assessment);
   const lines = new Map();                       // key → connector element
 
+  let assessmentStarted = false;
   async function enterAssessment() {
-    if (assessment.dataset.state !== "init") return;
-    await wait(t(1300));                          // only the small brackets
-    assessment.dataset.state = "question";        // brackets expand, question appears
-    await wait(t(1500));
-    for (const li of options) { li.classList.add("is-shown"); await wait(t(220)); }
-    await wait(t(300));
-    assessment.dataset.state = "choose";          // 09
+    if (assessmentStarted) return;
+    assessmentStarted = true;
+    await wait(t(500));
+    await typeHeader(assessment);                 // 08: screen first, then the words
+    await wait(t(500));
+    assessment.dataset.state = "question";        // brackets expand
+    await wait(t(1200));
+    for (const el of $$(".question [data-type]", assessment)) await type(el, 55);
+    await wait(t(400));
+    for (const li of options) {                   // 09: options one after another
+      li.classList.add("is-shown");
+      await wait(t(250));
+      await type($(".option__label", li), 38);
+      await wait(t(120));
+    }
+    assessment.dataset.state = "choose";
+    await type($(".choose [data-type]", assessment), 50);
     restoreSelection();
   }
 
@@ -454,6 +521,8 @@
   /* ---------- start (optional #scene in the address for editing) ---------- */
   const start = location.hash.slice(1);
   if (start === "folder" || start === "assessment") {
+    $$("#login [data-type]").forEach((el) => { el.textContent = el.dataset.full; });
+    $$("#login .tw-hidden").forEach((el) => el.classList.remove("tw-hidden"));
     login.dataset.state = "verified";
     verifyBtn.disabled = true;
     show("folder");
