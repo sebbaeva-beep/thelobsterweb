@@ -376,10 +376,8 @@
       }
       scroll.upPush = 0;
       scroll.target = clamp(scroll.target + dy, 0, maxDist());
-    } else if (current === "folder" && folderScene.dataset.state === "closed" && dy > 0) {
-      scroll.upPush += dy;                            // scrolling down on the closed folder opens it
-      if (scroll.upPush > 140) { scroll.upPush = 0; openFolder(); }
     }
+    // frames 04–05: no scrolling until OPEN MESSAGE is clicked
   }
   addEventListener("wheel", (e) => {
     const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
