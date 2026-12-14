@@ -17,6 +17,7 @@
 .grid {
   position: absolute; inset: 0; pointer-events: none;
   background: url("../assets/img/grid-dark.svg") center / cover no-repeat;
+  opacity: .4;                       /* softer, so it does not tire the eye */
 }
 
 /* ---------- Header ---------- */
@@ -408,3 +409,38 @@ body[data-scene="folder"] .sound-toggle { color: var(--c-blue); }
 .logo { cursor: pointer; transition: opacity .25s; }
 .logo:hover, .logo:focus-visible { opacity: .8; outline: none; }
 body.is-leaving main, body.is-leaving .sound-toggle { opacity: 0; transition: opacity .45s ease; }
+
+/* =========================================================
+   03 → 04: the verified screen narrows into one glowing point,
+   and the folder screen opens out of that point
+   ========================================================= */
+body.is-collapsing { background: #12181b; }
+#login.is-collapsing { animation: collapse-screen .9s cubic-bezier(.6, 0, .4, 1) forwards; transform-origin: 50% 50%; }
+@keyframes collapse-screen {
+  0%   { transform: scale(1, 1); filter: brightness(1); }
+  55%  { transform: scale(1, .004); filter: brightness(2.2); }
+  100% { transform: scale(0, .004); filter: brightness(3); }
+}
+.collapse-dot {
+  position: fixed; left: 50%; top: 50%; z-index: 40; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  border-radius: 50%; background: #fff; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 10px 3px #eeeee2, 0 0 34px 10px rgba(238, 238, 226, .55);
+}
+.collapse-dot.is-on { animation: collapse-dot 1.9s ease forwards; }
+@keyframes collapse-dot {
+  0%, 40% { opacity: 0; transform: scale(.4); }
+  52%     { opacity: 1; transform: scale(1.3); }
+  62%     { opacity: 1; transform: scale(1); }
+  100%    { opacity: 0; transform: scale(2.5); }
+}
+#folder.is-emerging {
+  opacity: 1; visibility: visible; transition: none;
+  animation: emerge-screen 1s cubic-bezier(.65, 0, .25, 1) both;
+}
+@keyframes emerge-screen {
+  0%   { clip-path: circle(0% at 50% 50%); }
+  100% { clip-path: circle(75% at 50% 50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #login.is-collapsing, #folder.is-emerging { animation: none !important; }
+}

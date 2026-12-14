@@ -274,8 +274,23 @@
     await decode();
     await wait(t(250));
     login.dataset.state = "verified";            // 03: brackets contract
-    await wait(t(2300));
+    await wait(t(2000));
+    if (reduced) { show("folder"); return; }
+    // the screen narrows into one point…
+    const dot = document.createElement("div");
+    dot.className = "collapse-dot";
+    document.body.append(dot);
+    document.body.classList.add("is-collapsing");
+    login.classList.add("is-collapsing");
+    dot.classList.add("is-on");
+    await wait(1000);
+    // …and the folder screen opens out of it
+    scenes.folder.classList.add("is-emerging");
     show("folder");                               // 04
+    await wait(1050);
+    scenes.folder.classList.remove("is-emerging");
+    document.body.classList.remove("is-collapsing");
+    dot.remove();
   });
 
   /* =======================================================
