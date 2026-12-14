@@ -126,40 +126,59 @@
     const b = trashBtn.getBoundingClientRect();
     const margin = Math.max(16, innerWidth * 0.015);
     const blocked = [folderEl, paper, openBtn, ...logoBits].map((el) => grow(el.getBoundingClientRect(), margin));
-    const far = Math.max(b.width, b.height) * 1.6;
-    let best = null;
-    for (let i = 0; i < 80; i++) {
+    const minDist = Math.max(b.width, 220);
+    let best = null, bestDist = -1;
+    for (let i = 0; i < 120; i++) {
       const left = margin + Math.random() * (innerWidth - b.width - margin * 2);
       const top = margin + Math.random() * (innerHeight - b.height - margin * 2);
       const r = { left, top, right: left + b.width, bottom: top + b.height };
       if (blocked.some((o) => overlaps(r, o))) continue;
+      if (overlaps(r, grow({ left: px, top: py, right: px, bottom: py }, reach(b)))) continue;
       const dist = Math.hypot(left + b.width / 2 - px, top + b.height / 2 - py);
-      if (dist < far) continue;
-      best = r; break;
+      if (dist > bestDist) { best = r; bestDist = dist; }
+      if (dist > minDist * 2) break;
     }
     if (!best) return;
     folderScene.classList.add("trash-moved");
-    trashBtn.style.left = `${best.left}px`;
+    trashBtn.style.left = `${best.left}px`;      // instant jump, no animation
     trashBtn.style.top = `${best.top}px`;
   }
 
   function trashActive() { return current === "folder" && folderScene.dataset.state === "closed"; }
 
-  folderScene.addEventListener("pointermove", (e) => {
-    if (!trashActive() || e.pointerType !== "mouse") return;
+  // "danger zone" around the button the cursor may not enter
+  const reach = (r) => Math.max(r.height * 0.75, 50);
+  function segmentHitsRect(x1, y1, x2, y2, r) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 6));
+    for (let i = 0; i <= steps; i++) {
+      const x = x1 + ((x2 - x1) * i) / steps, y = y1 + ((y2 - y1) * i) / steps;
+      if (x > r.left && x < r.right && y > r.top && y < r.bottom) return true;
+    }
+    return false;
+  }
+
+  let last = null;
+  const flee = (e) => {
+    if (!trashActive() || e.pointerType === "touch") return;
     const r = trashBtn.getBoundingClientRect();
-    const reach = Math.max(r.height * 0.9, 40);
-    const near = e.clientX > r.left - reach && e.clientX < r.right + reach &&
-                 e.clientY > r.top - reach && e.clientY < r.bottom + reach;
-    if (near) moveTrash(e.clientX, e.clientY);
-  });
+    const zone = grow(r, reach(r));
+    const from = last || { x: e.clientX, y: e.clientY };
+    // also catches very fast movements that jump over the zone between two events
+    if (segmentHitsRect(from.x, from.y, e.clientX, e.clientY, zone)) moveTrash(e.clientX, e.clientY);
+    last = { x: e.clientX, y: e.clientY };
+  };
+  const moveEvent = "onpointerrawupdate" in window ? "pointerrawupdate" : "pointermove";
+  folderScene.addEventListener(moveEvent, flee);
+  folderScene.addEventListener("pointerleave", () => { last = null; });
+  // safety net: if the cursor ever lands on it, it leaves at once
+  trashBtn.addEventListener("pointerenter", (e) => { if (trashActive()) moveTrash(e.clientX, e.clientY); });
   // touch screens: the button jumps away when you try to tap it
   trashBtn.addEventListener("pointerdown", (e) => {
     if (!trashActive()) return;
     e.preventDefault();
     moveTrash(e.clientX, e.clientY);
   });
-  trashBtn.addEventListener("click", (e) => { e.preventDefault(); });
+  trashBtn.addEventListener("click", (e) => { e.preventDefault(); if (trashActive()) moveTrash(e.clientX, e.clientY); });
   addEventListener("resize", () => {
     if (!trashBtn.style.left) return;
     const r = trashBtn.getBoundingClientRect();

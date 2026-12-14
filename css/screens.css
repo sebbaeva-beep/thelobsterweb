@@ -208,7 +208,7 @@
   display: flex; align-items: center; justify-content: center;
   font: 900 calc(30 * var(--u)) / normal var(--f-display); white-space: nowrap;
   opacity: calc(1 - var(--p) * 2.5);
-  transition: left .32s var(--ease), top .32s var(--ease), background .3s, color .3s, border-color .3s;
+  transition: background .3s, color .3s, border-color .3s;
 }
 .btn-light { background: var(--c-stone); border: 1px solid var(--c-line); color: #000; }
 .btn-ink   { background: var(--c-ink); border: 1px solid #000; color: var(--c-glow); cursor: pointer; }
@@ -216,6 +216,8 @@
 
 .btn-trash { left: calc(50% + (545.15 - 864) * var(--u)); top: calc(50% + (780.22 - 558.5) * var(--u)); }
 .btn-open  { left: calc(50% + (945.61 - 864) * var(--u)); top: calc(50% + (780.22 - 558.5) * var(--u)); }
+/* the trash button only glides when it settles in frame 06; while escaping it jumps instantly */
+#folder[data-state="open"] .btn-trash { transition: left .6s var(--ease), top .6s var(--ease); }
 
 /* frame 06: sheet slides up out of the folder */
 #folder[data-state="open"] .paper {
