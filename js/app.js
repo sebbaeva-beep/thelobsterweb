@@ -204,7 +204,26 @@
   const verifyBtn = $(".btn-verify");
   const codeEl = $(".code");
 
-  idInput.addEventListener("input", (e) => { idValue.textContent = idInput.value; sound.key(e.data || "a"); });
+  const idField = $(".id-field");
+  const idHint = $("#id-hint");
+  let emptyTries = 0, hintTimer = 0;
+  const hideHint = () => { idHint.classList.remove("is-on"); clearTimeout(hintTimer); };
+  idInput.addEventListener("input", (e) => {
+    idValue.textContent = idInput.value; sound.key(e.data || "a");
+    if (idInput.value.trim()) { hideHint(); emptyTries = 0; }
+  });
+  // VERIFY with an empty ID: nothing happens except a small nudge;
+  // after a few tries a clicking mouse shows where the ID goes
+  function emptyTry() {
+    emptyTries++;
+    idField.classList.remove("is-empty-try"); void idField.offsetWidth; idField.classList.add("is-empty-try");
+    if (finePointer) idInput.focus({ preventScroll: true });
+    if (emptyTries >= 3) {
+      idHint.classList.add("is-on");
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(hideHint, 7000);
+    }
+  }
 
   // 01: the screen appears first, then the system types its words
   (async () => {
@@ -245,6 +264,8 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (login.dataset.state !== "input") return;
+    if (!idInput.value.trim()) { emptyTry(); return; }
+    hideHint();
     state.idNumber = idInput.value.trim();
     save();
     idInput.blur();

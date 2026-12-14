@@ -47,6 +47,12 @@
       </span>
     </form>
 
+    <!-- hint: appears only if someone keeps pressing VERIFY without an ID -->
+    <div class="id-hint" id="id-hint" aria-hidden="true">
+      <svg viewBox="0 0 24 32" width="24" height="32"><path d="M2 2 L2 25 L8 19.5 L12.2 29 L16.2 27.2 L12 18 L20 18 Z" /></svg>
+      <span class="id-hint__ring"></span>
+    </div>
+
     <p class="code glow-text" aria-live="polite" aria-label="Verified"></p>
 
     <button class="btn-verify" type="submit" form="login-form"><span data-type>VERIFY</span></button>
