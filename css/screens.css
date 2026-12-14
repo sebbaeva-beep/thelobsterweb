@@ -369,3 +369,8 @@
 .sound-toggle:hover, .sound-toggle:focus-visible { opacity: 1; outline: none; }
 body[data-scene="folder"] .sound-toggle { color: var(--c-blue); }
 @media (max-aspect-ratio: 4/5), (max-width: 700px) { .sound-toggle { font-size: calc(26 * var(--u)); } }
+
+/* clickable logo → back to frame 01 */
+.logo { cursor: pointer; transition: opacity .25s; }
+.logo:hover, .logo:focus-visible { opacity: .8; outline: none; }
+body.is-leaving main, body.is-leaving .sound-toggle { opacity: 0; transition: opacity .45s ease; }

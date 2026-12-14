@@ -622,6 +622,20 @@
     });
   });
 
+  /* ---------- the "45." logo always takes you back to frame 01 ---------- */
+  $$(".logo").forEach((logo) => {
+    logo.setAttribute("role", "link");
+    logo.setAttribute("tabindex", "0");
+    logo.setAttribute("aria-label", "45. — back to the start");
+    const restart = () => {
+      sessionStorage.removeItem(STORAGE_KEY);       // forget ID and chosen options
+      document.body.classList.add("is-leaving");
+      setTimeout(() => { location.href = location.pathname; }, t(450));
+    };
+    logo.addEventListener("click", restart);
+    logo.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); restart(); } });
+  });
+
   /* ---------- start (optional #scene in the address for editing) ---------- */
   const start = location.hash.slice(1);
   if (start === "folder" || start === "assessment") {
