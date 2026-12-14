@@ -5,19 +5,11 @@
    ========================================================= */
 
 /* ---------- Fonts ----------------------------------------
-   Design fonts: "Arbel Hagilda" (mono-style text) and
-   "Avenir Black" / "Avenir Next Heavy" (headings, buttons).
-   - Avenir is used automatically on Macs/iPhones (built in).
-   - Arbel Hagilda: drop the licensed file into
-     assets/fonts/ArbelHagilda-Regular.woff2 and it is picked up.
-   Everyone else gets the closest free Google font.
+   Design fonts: "Arbel Hagilda" (mono-style text) is replaced by the
+   free Google font "Share Tech Mono" (closest match).
+   "Avenir Black" / "Avenir Next Heavy" (headings, buttons) are built
+   into Macs/iPhones; everyone else gets "Nunito Sans" 900.
    --------------------------------------------------------- */
-@font-face {
-  font-family: "Lobster Mono";
-  src: url("../assets/fonts/ArbelHagilda-Regular.woff2") format("woff2"),
-       local("Arbel Hagilda"), local("ArbelHagilda-Regular"), local("ArbelHagilda");
-  font-display: swap;
-}
 @font-face {
   font-family: "Lobster Display";
   src: local("Avenir Black"), local("Avenir-Black");
@@ -47,7 +39,7 @@
   --c-line: #362f2c;         /* thin borders on light screens */
 
   /* type */
-  --f-mono: "Lobster Mono", "Share Tech Mono", ui-monospace, monospace;
+  --f-mono: "Share Tech Mono", ui-monospace, monospace;
   --f-display: "Lobster Display", "Nunito Sans", "Avenir", system-ui, sans-serif;
   --f-heavy: "Lobster Heavy", "Lobster Display", "Nunito Sans", system-ui, sans-serif;
 

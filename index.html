@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>45. your new life</title>
-  <meta name="description" content="Alternative Life Programme — registration.">
+  <meta name="description" content="45. your new life — registration.">
   <meta name="theme-color" content="#323c41">
   <link rel="icon" href="assets/img/logo-light.svg" type="image/svg+xml">
 
@@ -20,7 +20,7 @@
 
   <!-- =====================================================
        SCENE 1 — LOGIN  (Figma frames "MacBook Pro 16 - 6 / 8 / 14")
-       states: input → scan → verified
+       states: input (01) → decoding (02) → verified (03)
        ===================================================== -->
   <section class="scene scene--dark is-active" id="login" data-state="input" aria-label="Identification">
     <div class="grid" aria-hidden="true"></div>
@@ -42,13 +42,12 @@
       <h1 class="glow-text pos-r" style="--r:1007.88; --y:497.54">Identify yourself</h1>
       <label class="glow-text pos-r" style="--r:851.07; --y:585.46" for="id-number">ID number:</label>
       <span class="id-field glow-text pos" style="--x:864.65; --y:585.46">
-        <input id="id-number" name="id" inputmode="numeric" maxlength="12" spellcheck="false">
-        <span class="id-field__mask" aria-hidden="true">*****</span><span class="id-field__caret" aria-hidden="true"></span>
+        <input id="id-number" name="id" maxlength="16" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
+        <span class="id-field__value" aria-hidden="true"></span><span class="id-field__caret" aria-hidden="true"></span>
       </span>
     </form>
 
-    <p class="code glow-text fade" aria-live="polite">Z T Y D I S P W</p>
-    <p class="verified glow-text fade">V E R I F I E D</p>
+    <p class="code glow-text" aria-live="polite" aria-label="Verified"></p>
 
     <button class="btn-verify" type="submit" form="login-form">VERIFY</button>
   </section>
@@ -56,7 +55,7 @@
   <!-- =====================================================
        SCENE 2 — REGISTRATION FOLDER + LETTER
        (frames "MacBook Pro 16 - 12 / 15 / 16 / 17")
-       states: closed → paper → letter   (+ class "trash-escaped")
+       states: closed (04–05) → open (06–07; the letter follows the scroll)
        ===================================================== -->
   <section class="scene scene--light" id="folder" data-state="closed" aria-label="Registration message">
     <div class="logo size" style="--w:240.146; --h:124.144" role="img" aria-label="45.">
@@ -71,16 +70,16 @@
     <div class="bg-dot pos" style="--x:1417;    --y:829.72"  aria-hidden="true"><img src="assets/img/dot-dark.svg" alt=""></div>
 
     <article class="paper" id="paper" aria-label="Official notification">
-      <p class="paper__hint">swipe up to see the messege</p>
+      <p class="paper__hint">scroll down to read the message</p>
       <div class="letter">
         <p class="letter__tag">official notification</p>
         <h2 class="letter__title">YOUR FUTURE<br>STARTS TODAY.</h2>
         <div class="letter__body">
           <p>Dear Citizen,</p>
           <p>Congratulations on turning 25.</p>
-          <p>According to our records, you are currently single and are therefore required to register for the Alternative Life Programme.</p>
-          <p>You have <mark>five years</mark> to find a suitable partner. If you remain single by the <mark>age of 30</mark>, you will be transformed into an animal of your choice.</p>
-          <p>To help you make the right decision, we have prepared a personalised selection of alternative life forms.</p>
+          <p>According to our records, you have not yet chosen a professional path.</p>
+          <p>You have <mark>five years</mark> to determine your future. If you remain undecided by the <mark>age of 30</mark>, a profession will be assigned to you based on national workforce needs.</p>
+          <p>To help you make the right choice, we have prepared a personalised career assessment.</p>
           <p>Your future is in your hands.</p>
         </div>
         <button class="letter__next" id="letter-next" type="button" aria-label="Continue"><img src="assets/img/arrow-down.svg" alt=""></button>
@@ -97,11 +96,11 @@
   </section>
 
   <!-- =====================================================
-       SCENE 3 — PERSONAL ASSESMENT
+       SCENE 3 — PERSONAL ASSESSMENT
        (frames "MacBook Pro 16 - 19 / 20 / 21")
-       states: intro → choose
+       states: init (08) → question → choose (09–10)
        ===================================================== -->
-  <section class="scene scene--dark" id="assessment" data-state="intro" aria-label="Personal assessment">
+  <section class="scene scene--dark" id="assessment" data-state="init" aria-label="Personal assessment">
     <div class="grid" aria-hidden="true"></div>
 
     <div class="logo size" style="--w:240.146; --h:124.144" role="img" aria-label="45.">
@@ -110,15 +109,15 @@
     <p class="tagline">your new life</p>
 
     <div class="status">
-      <div class="status__title">PERSONAL ASSESMENT</div>
+      <div class="status__title">PERSONAL ASSESSMENT</div>
       <p class="status__line">STATUS:<span class="status__dot" aria-hidden="true"><span class="art"><img src="assets/img/status-dot.svg" alt=""></span></span>online</p>
     </div>
 
-    <p class="choose" id="choose">CHOOSE THREE OPTIONS <span class="choose__count" id="choose-count"></span></p>
+    <p class="choose" id="choose">CHOOSE THREE OPTIONS</p>
 
     <div class="frame frame--small size" aria-hidden="true"><div class="art"><img src="assets/img/frame-small.svg" alt=""></div></div>
     <div class="frame frame--medium size" id="question-frame" aria-hidden="true"><div class="art"><img src="assets/img/frame-medium.svg" alt=""></div></div>
-    <h2 class="question">WHAT DEFINES<br>YOUR FUTURE</h2>
+    <h2 class="question">WHAT DEFINES<br>YOUR FUTURE?</h2>
 
     <div id="connectors" aria-hidden="true"></div>
 

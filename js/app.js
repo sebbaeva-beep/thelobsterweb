@@ -1,8 +1,10 @@
 /* =========================================================
-   45. your new life — interactions
-   Scenes: #login → #folder → #assessment
-   Jump straight to a scene while editing: add #folder or
-   #assessment to the address (e.g. index.html#assessment).
+   45. your new life — interactions (Figma frames 01–10)
+   One continuous experience in three scenes:
+     #login       frames 01 Identification · 02 Decoding · 03 Verified
+     #folder      frames 04 Folder · 05 Evasive button · 06 Message · 07 Letter
+     #assessment  frames 08 Initialisation · 09 Questionnaire · 10 Selected
+   While editing you can jump to a scene: index.html#folder, #assessment
    ========================================================= */
 (() => {
   "use strict";
@@ -10,185 +12,317 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const t = (ms) => (reduced ? Math.min(ms, 300) : ms);
+  const t = (ms) => (reduced ? Math.min(ms, 200) : ms);
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* ---------- application state ---------- */
+  const STORAGE_KEY = "lobster.state";
+  const state = Object.assign(
+    { idNumber: "", preferences: [] },
+    JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}")
+  );
+  const save = () => sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  window.lobster = { state };                     // for future questionnaire stages
 
   /* ---------- scene switching ---------- */
   const scenes = { login: $("#login"), folder: $("#folder"), assessment: $("#assessment") };
-  const enter = { assessment: startAssessment };
+  const onEnter = { folder: enterFolder, assessment: enterAssessment };
+  let current = "login";
 
   function show(name) {
+    current = name;
     Object.entries(scenes).forEach(([key, el]) => el.classList.toggle("is-active", key === name));
-    document.querySelector('meta[name="theme-color"]')
-      .setAttribute("content", name === "folder" ? "#e1e1d7" : "#323c41");
-    if (enter[name]) enter[name]();
+    $('meta[name="theme-color"]').setAttribute("content", name === "folder" ? "#e1e1d7" : "#323c41");
+    onEnter[name]?.();
   }
 
   /* =======================================================
-     1. LOGIN
+     01 IDENTIFICATION → 02 DECODING → 03 VERIFIED
      ======================================================= */
   const login = scenes.login;
   const form = $("#login-form");
   const idInput = $("#id-number");
-  const mask = $(".id-field__mask");
+  const idValue = $(".id-field__value");
   const verifyBtn = $(".btn-verify");
   const codeEl = $(".code");
 
-  idInput.addEventListener("input", () => {
-    const n = idInput.value.length;
-    mask.textContent = n ? "*".repeat(n) : "*****";
-  });
+  idInput.addEventListener("input", () => { idValue.textContent = idInput.value; });
+  $(".id-field").addEventListener("click", () => idInput.focus());
+  if (finePointer) idInput.focus({ preventScroll: true });
 
+  const WORD = "VERIFIED";
   const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const randomCode = () => Array.from({ length: 8 }, () => LETTERS[Math.floor(Math.random() * 26)]).join(" ");
+  const rnd = () => LETTERS[Math.floor(Math.random() * LETTERS.length)];
+
+  // random letters that resolve into VERIFIED one character at a time
+  function decode() {
+    return new Promise((done) => {
+      const start = performance.now();
+      const lead = t(700), step = t(190);
+      const frame = (now) => {
+        const elapsed = now - start;
+        const fixed = clamp(Math.floor((elapsed - lead) / step) + 1, 0, WORD.length);
+        codeEl.textContent = [...WORD].map((ch, i) => (i < fixed ? ch : rnd())).join(" ");
+        if (fixed < WORD.length) setTimeout(() => requestAnimationFrame(frame), 55);
+        else done();
+      };
+      requestAnimationFrame(frame);
+    });
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (login.dataset.state !== "input") return;
+    state.idNumber = idInput.value.trim();
+    save();
+    idInput.blur();
     verifyBtn.disabled = true;
-    login.dataset.state = "scan";
-
-    // scrambling code, ends on the code from the design
-    const end = performance.now() + t(1800);
-    await new Promise((done) => {
-      const tick = () => {
-        if (performance.now() >= end) { codeEl.textContent = "Z T Y D I S P W"; return done(); }
-        codeEl.textContent = randomCode();
-        setTimeout(tick, 70);
-      };
-      tick();
-    });
-    await wait(t(700));
-    login.dataset.state = "verified";
-    await wait(t(1800));
-    show("folder");
+    login.dataset.state = "decoding";            // 02
+    await decode();
+    await wait(t(250));
+    login.dataset.state = "verified";            // 03: brackets contract
+    await wait(t(2300));
+    show("folder");                               // 04
   });
 
   /* =======================================================
-     2. FOLDER + LETTER
+     04 FOLDER · 05 EVASIVE BUTTON · 06 MESSAGE · 07 LETTER
      ======================================================= */
-  const folder = scenes.folder;
+  const folderScene = scenes.folder;
+  const folderEl = $(".folder");
+  const paper = $("#paper");
   const trashBtn = $("#btn-trash");
   const openBtn = $("#btn-open");
-  const paper = $("#paper");
+  const logoBits = $$(".logo, .tagline", folderScene);
 
-  // "send to trash" escapes the first time you get close to it
-  const escape = () => {
-    if (folder.dataset.state !== "closed") return;
-    if (!folder.classList.contains("trash-escaped")) {
-      folder.classList.add("trash-escaped");
-    } else {
-      trashBtn.classList.remove("shake"); void trashBtn.offsetWidth; trashBtn.classList.add("shake");
+  /* --- 04: folder follows the cursor (3D tilt + parallax) --- */
+  const tilt = { x: 0, y: 0, tx: 0, ty: 0, active: true };
+  folderScene.addEventListener("pointermove", (e) => {
+    if (!tilt.active) return;
+    tilt.tx = (e.clientX / innerWidth) * 2 - 1;
+    tilt.ty = (e.clientY / innerHeight) * 2 - 1;
+  });
+  folderScene.addEventListener("pointerleave", () => { tilt.tx = 0; tilt.ty = 0; });
+
+  function renderTilt() {
+    tilt.x += (tilt.tx - tilt.x) * 0.08;
+    tilt.y += (tilt.ty - tilt.y) * 0.08;
+    const s = folderScene.style;
+    s.setProperty("--ry", `${(tilt.x * 7).toFixed(3)}deg`);
+    s.setProperty("--rx", `${(-tilt.y * 5).toFixed(3)}deg`);
+    s.setProperty("--fold-dx", `${(tilt.x * 6).toFixed(2)}px`);
+    s.setProperty("--fold-dy", `${(tilt.y * 4).toFixed(2)}px`);
+    s.setProperty("--paper-dx", `${(tilt.x * 14).toFixed(2)}px`);
+    s.setProperty("--paper-dy", `${(tilt.y * 9).toFixed(2)}px`);
+  }
+
+  /* --- 05: SEND TO TRASH escapes whenever the cursor gets close --- */
+  const grow = (r, m) => ({ left: r.left - m, top: r.top - m, right: r.right + m, bottom: r.bottom + m });
+  const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+  function moveTrash(px, py) {
+    const b = trashBtn.getBoundingClientRect();
+    const margin = Math.max(16, innerWidth * 0.015);
+    const blocked = [folderEl, paper, openBtn, ...logoBits].map((el) => grow(el.getBoundingClientRect(), margin));
+    const far = Math.max(b.width, b.height) * 1.6;
+    let best = null;
+    for (let i = 0; i < 80; i++) {
+      const left = margin + Math.random() * (innerWidth - b.width - margin * 2);
+      const top = margin + Math.random() * (innerHeight - b.height - margin * 2);
+      const r = { left, top, right: left + b.width, bottom: top + b.height };
+      if (blocked.some((o) => overlaps(r, o))) continue;
+      const dist = Math.hypot(left + b.width / 2 - px, top + b.height / 2 - py);
+      if (dist < far) continue;
+      best = r; break;
     }
-  };
-  trashBtn.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") escape(); });
-  trashBtn.addEventListener("click", escape);
+    if (!best) return;
+    folderScene.classList.add("trash-moved");
+    trashBtn.style.left = `${best.left}px`;
+    trashBtn.style.top = `${best.top}px`;
+  }
 
+  function trashActive() { return current === "folder" && folderScene.dataset.state === "closed"; }
+
+  folderScene.addEventListener("pointermove", (e) => {
+    if (!trashActive() || e.pointerType !== "mouse") return;
+    const r = trashBtn.getBoundingClientRect();
+    const reach = Math.max(r.height * 0.9, 40);
+    const near = e.clientX > r.left - reach && e.clientX < r.right + reach &&
+                 e.clientY > r.top - reach && e.clientY < r.bottom + reach;
+    if (near) moveTrash(e.clientX, e.clientY);
+  });
+  // touch screens: the button jumps away when you try to tap it
+  trashBtn.addEventListener("pointerdown", (e) => {
+    if (!trashActive()) return;
+    e.preventDefault();
+    moveTrash(e.clientX, e.clientY);
+  });
+  trashBtn.addEventListener("click", (e) => { e.preventDefault(); });
+  addEventListener("resize", () => {
+    if (!trashBtn.style.left) return;
+    const r = trashBtn.getBoundingClientRect();
+    if (r.right > innerWidth || r.bottom > innerHeight) { trashBtn.style.left = ""; trashBtn.style.top = ""; }
+  });
+
+  /* --- 06: OPEN MESSAGE --- */
   openBtn.addEventListener("click", () => {
-    if (folder.dataset.state !== "closed") return;
-    folder.classList.add("trash-escaped");
-    folder.dataset.state = "paper";
+    if (folderScene.dataset.state !== "closed") return;
+    folderScene.dataset.state = "open";
     openBtn.disabled = true;
+    trashBtn.disabled = true;
+    trashBtn.style.left = ""; trashBtn.style.top = "";
+    tilt.active = false; tilt.tx = 0; tilt.ty = 0;   // folder returns to rest
+    scroll.enabled = false;
+    setTimeout(() => { scroll.enabled = true; }, t(1100));
   });
 
-  const openLetter = () => {
-    if (folder.dataset.state === "paper") folder.dataset.state = "letter";
-  };
-  paper.addEventListener("click", openLetter);
-  // swipe / scroll up on the sheet
-  let touchY = null;
-  folder.addEventListener("touchstart", (e) => { touchY = e.touches[0].clientY; }, { passive: true });
-  folder.addEventListener("touchend", (e) => {
-    if (touchY == null) return;
-    const dy = touchY - e.changedTouches[0].clientY;
-    touchY = null;
-    if (dy > 40) openLetter();
-  });
-  folder.addEventListener("wheel", (e) => {
-    if (folder.dataset.state === "paper" && Math.abs(e.deltaY) > 8) openLetter();
+  /* --- 07: the letter follows the scroll (reversible) --- */
+  const scroll = { target: 0, p: 0, enabled: false, distance: 0, over: 0 };
+  const travel = () => innerHeight * 1.1;          // scroll distance for the whole reveal
+  const OVERSCROLL = 1.35;                         // keep scrolling past the letter → frame 08
+
+  function addScroll(dy) {
+    if (current !== "folder" || folderScene.dataset.state !== "open" || !scroll.enabled) return;
+    scroll.distance = clamp(scroll.distance + dy, 0, travel() * OVERSCROLL);
+    scroll.target = clamp(scroll.distance / travel(), 0, 1);
+    if (scroll.distance >= travel() * OVERSCROLL - 1 && scroll.p > 0.98) {
+      scroll.enabled = false;
+      show("assessment");
+    }
+  }
+  addEventListener("wheel", (e) => {
+    const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+    addScroll(dy);
   }, { passive: true });
 
-  $("#letter-next").addEventListener("click", (e) => { e.stopPropagation(); show("assessment"); });
+  let touchY = null;
+  addEventListener("touchstart", (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", (e) => {
+    if (touchY == null) return;
+    const y = e.touches[0].clientY;
+    addScroll((touchY - y) * 1.6);
+    touchY = y;
+  }, { passive: true });
+  addEventListener("touchend", () => { touchY = null; });
+
+  addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 80, PageDown: innerHeight * 0.6, " ": innerHeight * 0.6, ArrowUp: -80, PageUp: -innerHeight * 0.6 }[e.key];
+    if (step && current === "folder") addScroll(step);
+  });
+
+  $("#letter-next").addEventListener("click", () => {
+    if (current === "folder" && scroll.p > 0.9) { scroll.enabled = false; show("assessment"); }
+  });
+
+  function renderScroll() {
+    scroll.p += (scroll.target - scroll.p) * 0.12;
+    if (Math.abs(scroll.target - scroll.p) < 0.0005) scroll.p = scroll.target;
+    folderScene.style.setProperty("--p", scroll.p.toFixed(4));
+  }
+
+  function loop() {
+    if (current === "folder") { renderTilt(); renderScroll(); }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  function enterFolder() { tilt.tx = 0; tilt.ty = 0; }
 
   /* =======================================================
-     3. PERSONAL ASSESSMENT
+     08 INITIALISATION · 09 QUESTIONNAIRE · 10 SELECTED
      ======================================================= */
   const assessment = scenes.assessment;
   const MAX = 3;
-  const chosen = [];
-  const countEl = $("#choose-count");
   const chooseEl = $("#choose");
   const connectors = $("#connectors");
   const qFrame = $("#question-frame");
+  const options = $$(".option", assessment);
+  const lines = new Map();                       // key → connector element
 
-  async function startAssessment() {
-    if (assessment.dataset.state !== "intro") return;
-    await wait(t(1600));
-    assessment.dataset.state = "choose";
-    updateCount();
+  async function enterAssessment() {
+    if (assessment.dataset.state !== "init") return;
+    await wait(t(1300));                          // only the small brackets
+    assessment.dataset.state = "question";        // brackets expand, question appears
+    await wait(t(1500));
+    for (const li of options) { li.classList.add("is-shown"); await wait(t(220)); }
+    await wait(t(300));
+    assessment.dataset.state = "choose";          // 09
+    restoreSelection();
   }
 
-  function updateCount() { countEl.textContent = `${chosen.length}/${MAX}`; }
-
-  // dashed glowing line from the question to the chosen dot
+  // dotted glowing line from the question to a chosen circle
   function drawConnector(btn) {
-    const sceneBox = assessment.getBoundingClientRect();
+    const box = assessment.getBoundingClientRect();
     const f = qFrame.getBoundingClientRect();
     const d = btn.querySelector(".option__dot").getBoundingClientRect();
     const cx = f.left + f.width / 2, cy = f.top + f.height / 2;
     const dx = d.left + d.width / 2 - cx, dy = d.top + d.height / 2 - cy;
     const angle = Math.atan2(dy, dx);
-    const rx = f.width * 0.35, ry = f.height * 0.28;            // start just outside the text
+    const rx = f.width * 0.35, ry = f.height * 0.28;          // start at the edge of the question
     const r0 = (rx * ry) / Math.hypot(ry * Math.cos(angle), rx * Math.sin(angle));
     const len = Math.hypot(dx, dy) - r0 - d.width / 2;
     if (len <= 0) return null;
-
-    // connector-line.svg = 309.4 px of line inside 392 × 84.6 px of glow
-    const img = document.createElement("img");
+    // connector-line.svg: 309.4 px of line inside 392 × 84.6 px including the glow
+    const pad = (len * (392.012 / 309.412) - len) / 2;
+    const img = new Image();
     img.src = "assets/img/connector-line.svg";
     img.alt = "";
     img.className = "connector";
-    const pad = (len * (392.012 / 309.412) - len) / 2;
-    const w = len + pad * 2;
-    img.style.width = `${w}px`;
-    const sx = cx + Math.cos(angle) * (r0 - pad) - sceneBox.left;
-    const sy = cy + Math.sin(angle) * (r0 - pad) - sceneBox.top;
-    img.style.left = `${sx}px`;
-    img.style.top = `${sy}px`;
+    img.style.width = `${len + pad * 2}px`;
+    img.style.left = `${cx + Math.cos(angle) * (r0 - pad) - box.left}px`;
+    img.style.top = `${cy + Math.sin(angle) * (r0 - pad) - box.top}px`;
     img.style.transform = `translateY(-50%) rotate(${angle}rad)`;
     connectors.appendChild(img);
     return img;
   }
 
-  function redrawConnectors() {
-    connectors.innerHTML = "";
-    chosen.forEach((c) => { c.line = drawConnector(c.btn); });
+  function select(li, on) {
+    const btn = $("button", li), key = li.dataset.key;
+    btn.setAttribute("aria-pressed", String(on));
+    if (on) {
+      lines.set(key, drawConnector(btn));
+      if (!state.preferences.includes(key)) state.preferences.push(key);
+    } else {
+      const line = lines.get(key);
+      if (line) { line.classList.add("is-leaving"); setTimeout(() => line.remove(), 300); }
+      lines.delete(key);
+      state.preferences = state.preferences.filter((k) => k !== key);
+    }
+    save();
+    assessment.dispatchEvent(new CustomEvent("preferences", { detail: [...state.preferences] }));
   }
-  addEventListener("resize", redrawConnectors);
 
-  $$(".option button", assessment).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const i = chosen.findIndex((c) => c.btn === btn);
-      if (i >= 0) {                                   // un-choose
-        chosen[i].line?.remove();
-        chosen.splice(i, 1);
-        btn.setAttribute("aria-pressed", "false");
-      } else if (chosen.length < MAX) {
-        btn.setAttribute("aria-pressed", "true");
-        chosen.push({ btn, key: btn.closest(".option").dataset.key, line: drawConnector(btn) });
-      } else {
-        chooseEl.classList.remove("shake"); void chooseEl.offsetWidth; chooseEl.classList.add("shake");
-      }
-      updateCount();
-      assessment.dispatchEvent(new CustomEvent("choice", { detail: chosen.map((c) => c.key) }));
+  options.forEach((li) => {
+    $("button", li).addEventListener("click", () => {
+      if (assessment.dataset.state !== "choose") return;
+      const isOn = state.preferences.includes(li.dataset.key);
+      if (isOn) select(li, false);
+      else if (state.preferences.length < MAX) select(li, true);
+      else { chooseEl.classList.remove("shake"); void chooseEl.offsetWidth; chooseEl.classList.add("shake"); }
     });
   });
 
-  /* ---------- start ---------- */
+  function restoreSelection() {
+    const saved = state.preferences.slice(0, MAX);
+    state.preferences = [];
+    saved.forEach((key) => { const li = options.find((o) => o.dataset.key === key); if (li) select(li, true); });
+  }
+
+  addEventListener("resize", () => {
+    lines.forEach((line, key) => {
+      line?.remove();
+      const li = options.find((o) => o.dataset.key === key);
+      lines.set(key, drawConnector($("button", li)));
+    });
+  });
+
+  /* ---------- start (optional #scene in the address for editing) ---------- */
   const start = location.hash.slice(1);
-  if (scenes[start] && start !== "login") {
-    if (start === "folder" || start === "assessment") login.dataset.state = "verified";
+  if (start === "folder" || start === "assessment") {
+    login.dataset.state = "verified";
+    verifyBtn.disabled = true;
     show(start);
   }
-  addEventListener("hashchange", () => { const s = location.hash.slice(1); if (scenes[s]) show(s); });
 })();

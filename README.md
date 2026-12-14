@@ -3,13 +3,15 @@
 Interactive website built from the Figma file **"The Lobster — Concept Presentation" → Section 1**.
 Plain HTML + CSS + JavaScript: no build step, no dependencies. Open `index.html` in a browser and it works.
 
-## The story (Figma frames → scenes)
+## The story (Figma frames 01–10 → scenes)
 
-| Scene (in `index.html`) | Figma frames | What happens |
+| Scene (in `index.html`) | Frames | What happens |
 |---|---|---|
-| `#login` | MacBook Pro 16" – 6, 8, 14 | Type an ID, press **VERIFY**: letters scramble, then **VERIFIED** |
-| `#folder` | 12, 15, 16, 17 | "send to trash" runs away; **open message** pulls the sheet out; click/swipe the sheet to open the letter; arrow ↓ continues |
-| `#assessment` | 19, 20, 21 | "WHAT DEFINES YOUR FUTURE": pick three options, each gets a glowing dashed line |
+| `#login` | 01 Identification · 02 Decoding · 03 Verified | Type any ID, press **VERIFY** or Enter → random letters resolve into VERIFIED → brackets contract → light archive |
+| `#folder` | 04 Folder · 05 Evasive button · 06 Message · 07 Letter | Folder tilts in 3D after the cursor, the sheet moves with parallax; SEND TO TRASH keeps running away; OPEN MESSAGE slides the sheet up; scrolling reveals the letter (scroll back up to put it away); scrolling further continues |
+| `#assessment` | 08 Initialisation · 09 Questionnaire · 10 Selected | Small brackets expand, question and six options appear one by one; pick up to three (click again to deselect) |
+
+Selected options are kept in `window.lobster.state.preferences` (also saved in sessionStorage) for the next questionnaire stages.
 
 Jump straight to a scene while editing: `index.html#folder` or `index.html#assessment`.
 
@@ -21,7 +23,6 @@ css/base.css        colours, fonts, the scaling unit, positioning helpers
 css/screens.css     layout + states of every scene, phone layout at the bottom
 js/app.js           what happens on clicks / swipes and the order of scenes
 assets/img/         SVG/PNG exported from Figma
-assets/fonts/       put licensed font files here (see below)
 ```
 
 ### How sizes work
@@ -42,9 +43,8 @@ Phones (narrow screens) use a 900-px-wide grid instead; their overrides are at t
 For a completely separate page, copy `index.html` to e.g. `about.html` — it can reuse the same CSS.
 
 ### Fonts
-- **Avenir Black / Avenir Next Heavy** — used automatically on Mac and iPhone; others see *Nunito Sans* (free, similar).
-- **Arbel Hagilda** — save the licensed web font as `assets/fonts/ArbelHagilda-Regular.woff2` and it is used everywhere.
-  Until then visitors who don't have it installed see *Share Tech Mono*.
+- **Avenir Black / Avenir Next Heavy** — used automatically on Mac and iPhone; others see *Nunito Sans* 900 (free, similar).
+- **Arbel Hagilda** is replaced by the free Google font *Share Tech Mono*.
 
 ## Publishing for free (auto-updates on every push)
 
